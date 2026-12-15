@@ -73,7 +73,7 @@ code{background:var(--panel);padding:1px 5px;font-size:13px;overflow-wrap:anywhe
 <div class="kpis" id="kpis"></div>
 </div></header>
 <nav><div class="wrap">
-<a href="#summary">結論</a><a href="#spot">三大法人</a><a href="#margin">融資融券</a><a href="#futures">期貨法人</a><a href="#basis">期現貨價差</a><a href="#smart">Smart money</a><a href="#holders">大戶持股</a><a href="#quant">量化統計</a><a href="#method">資料與方法</a>
+<a href="#summary">結論</a><a href="#spot">三大法人</a><a href="#margin">融資融券</a><a href="#futures">期貨法人</a><a href="#basis">期現貨價差</a><a href="#smart">Smart money</a><a href="#holders">大戶持股</a><a href="#quant">量化統計</a><a href="#backtest">分數回測</a><a href="#method">資料與方法</a>
 </div></nav>
 
 <section id="summary"><div class="wrap">
@@ -130,6 +130,22 @@ code{background:var(--panel);padding:1px 5px;font-size:13px;overflow-wrap:anywhe
 <p>以本期間每日資料計算各指標「目前值在期間內的百分位」，以及指標與加權指數未來 5 日、20 日報酬的 Spearman 等級相關係數。最後兩欄把樣本依指標中位數分成高、低兩組，比較兩組之後 5 日的平均報酬。</p>
 <div class="scroll"><table id="t_quant"></table></div>
 <p class="meta">樣本約半年，相鄰日的未來報酬互相重疊，相關係數的有效樣本數遠低於天數，只能視為描述性統計，不代表穩定的預測力。</p>
+</div></section>
+
+<section id="backtest"><div class="wrap">
+<h2>籌碼分數回測</h2>
+<p id="bt_txt">回測資料不足。</p>
+<ul class="concl" id="bt_lines"></ul>
+<div class="chart tall" id="c_bt"></div>
+<h3>各規則績效</h3>
+<div class="scroll"><table id="t_bt"></table></div>
+<div class="grid2">
+<div><h3>分數分組後的未來報酬</h3><div class="scroll"><table id="t_bucket"></table></div></div>
+<div><h3>多空門檻敏感度</h3><div class="scroll"><table id="t_grid"></table></div></div>
+</div>
+<h3>前後半段比較（多空規則）</h3>
+<div class="scroll"><table id="t_seg"></table></div>
+<p class="meta" id="bt_note"></p>
 </div></section>
 
 <section id="method"><div class="wrap">
@@ -222,6 +238,24 @@ $('t_hold').innerHTML = `<thead><tr><th>個股</th><th>千張大戶%</th><th>週
 $('t_quant').innerHTML = `<thead><tr><th>指標</th><th>目前值</th><th>期間百分位</th><th>相關(未來5日)</th><th>相關(未來20日)</th><th>高於中位數→5日報酬</th><th>低於中位數→5日報酬</th><th>解讀方向</th></tr></thead><tbody>` +
   D.quant.map(r => `<tr><td>${esc(r.name)}</td><td>${(['%'].includes(r.unit) && !/變化|價差|多空比/.test(r.name) ? fmt : sgn)(r.cur, r.unit === '口' ? 0 : 2)} ${esc(r.unit)}</td><td>${fmt(r.pct, 0)}</td><td class="${cls(r.ic5)}">${sgn(r.ic5, 2)}</td><td class="${cls(r.ic20)}">${sgn(r.ic20, 2)}</td><td class="${cls(r.hi)}">${sgn(r.hi, 2)}%</td><td class="${cls(r.lo)}">${sgn(r.lo, 2)}%</td><td>${r.sign > 0 ? '越高越偏多' : '反向指標'}</td></tr>`).join('') + '</tbody>';
 
+/* ---------- 回測 ---------- */
+const B = D.backtest;
+const pc = (v, d = 1) => v == null ? '—' : sgn(v, d) + '%';
+if (B) {
+  $('bt_txt').textContent = `把每天的籌碼分數當成隔天的進出訊號：第 t 日只用當天以前已公布的資料重算分數（融資約 21:30 才公布），第 t+1 日開盤進場、持有到 t+2 日開盤，與加權指數買進持有比較。期間 ${B.start} 至 ${B.end}，共 ${B.dates.length} 個交易日。`;
+  $('bt_lines').innerHTML = B.lines.map(l => `<li>${esc(l)}</li>`).join('');
+  const row = (name, st) => `<tr><td>${esc(name)}</td><td class="${cls(st.total)}">${pc(st.total)}</td><td class="${cls(st.cagr)}">${pc(st.cagr)}</td><td>${fmt(st.vol, 1)}%</td><td class="${cls(st.sharpe)}">${sgn(st.sharpe, 2)}</td><td class="dn">${fmt(st.mdd, 1)}%</td><td>${st.exposure == null ? '100%' : fmt(st.exposure, 0) + '%'}</td><td>${st.trades ?? '—'}</td><td>${st.trade_win == null ? '—' : fmt(st.trade_win, 0) + '%'}</td><td>${st.win == null ? '—' : fmt(st.win, 0) + '%'}</td></tr>`;
+  $('t_bt').innerHTML = `<thead><tr><th>策略</th><th>總報酬</th><th>年化報酬</th><th>年化波動</th><th>夏普值</th><th>最大回撤</th><th>持倉天數比</th><th>交易次數</th><th>交易勝率</th><th>持倉日勝率</th></tr></thead><tbody>` +
+    row('加權指數買進持有', B.bh.stats) + B.rules.map(r => row(r.name, r.stats)).join('') + row('（診斷）多空規則反向操作', B.contra) + '</tbody>';
+  $('t_bucket').innerHTML = `<thead><tr><th>分數區間</th><th>天數</th><th>隔日報酬</th><th>未來5日</th><th>5日上漲機率</th><th>未來20日</th><th>20日上漲機率</th></tr></thead><tbody>` +
+    B.buckets.map(b => `<tr><td>${esc(b.label)}</td><td>${b.n}</td><td class="${cls(b.f1)}">${pc(b.f1, 2)}</td><td class="${cls(b.f5)}">${pc(b.f5, 2)}</td><td>${b.w5 == null ? '—' : fmt(b.w5, 0) + '%'}</td><td class="${cls(b.f20)}">${pc(b.f20, 2)}</td><td>${b.w20 == null ? '—' : fmt(b.w20, 0) + '%'}</td></tr>`).join('') + '</tbody>';
+  $('t_grid').innerHTML = `<thead><tr><th>做多門檻／做空門檻</th><th>總報酬</th><th>夏普值</th><th>最大回撤</th></tr></thead><tbody>` +
+    B.grid.map(g => `<tr><td>≥${g.hi} 多／≤${g.lo} 空</td><td class="${cls(g.total)}">${pc(g.total)}</td><td class="${cls(g.sharpe)}">${sgn(g.sharpe, 2)}</td><td class="dn">${fmt(g.mdd, 1)}%</td></tr>`).join('') + '</tbody>';
+  $('t_seg').innerHTML = `<thead><tr><th>期間</th><th>買進持有報酬</th><th>多空規則報酬</th><th>買進持有夏普</th><th>多空規則夏普</th><th>多空規則最大回撤</th></tr></thead><tbody>` +
+    B.segments.map(s => `<tr><td>${esc(s.label)}</td><td class="${cls(s.bh.total)}">${pc(s.bh.total)}</td><td class="${cls(s.ls.total)}">${pc(s.ls.total)}</td><td>${sgn(s.bh.sharpe, 2)}</td><td>${sgn(s.ls.sharpe, 2)}</td><td class="dn">${fmt(s.ls.mdd, 1)}%</td></tr>`).join('') + '</tbody>';
+  $('bt_note').textContent = `假設：以加權指數（不含息）開盤價近似台指期進出，每單位部位變動扣 ${fmt(B.cost, 2)}% 成本（手續費、期交稅與滑價），夏普值以年利率 ${fmt(B.rf, 1)}% 為無風險利率、一年 245 個交易日年化。分數規則與門檻沿用儀表板原本的設定、並未用回測資料調整，門檻敏感度表只用來檢查結果是否穩健，挑表中最好的一組會有資料探勘偏誤。較早期間沒有融資維持率與權值股大戶持股資料，分數以其餘訊號平均計算。過去績效不代表未來，本回測不構成投資建議。`;
+} else { $('backtest').style.display = 'none'; }
+
 /* ---------- 圖表 ---------- */
 const charts = [];
 function panels(el, defs, opt = {}) {
@@ -278,6 +312,13 @@ function drawAll() {
   panels($('c_retail'), [idxPanel(1), {h: 1.6, name: '小台散戶多空比(%)', unit: '%', digits: 1, series: [{name: '散戶多空比', data: S.retail_ratio, type: 'bar', noLegend: true}]}]);
   panels($('c_pc'), [{h: 1, name: 'P/C 比(%)', unit: '%', digits: 1, series: [{name: '未平倉 P/C', data: S.pc_oi, color: s1, marks: [[100, '100%']]}, {name: '成交量 P/C', data: S.pc_vol, color: s2}]}]);
   if (T.weeks.length) panels($('c_hold'), [{h: 1, name: '權值股千張大戶持股(%)', unit: '%', digits: 2, series: [{name: '千張大戶持股比', data: T.agg, color: red, area: true, noLegend: true}]}], {x: T.weeks.map(w => w.slice(5)), xFull: T.weeks, group: false});
+  if (B) {
+    const bx = B.dates.map(d => d.slice(2)), pal = [s1, s2, s3, slate];
+    panels($('c_bt'), [
+      {h: 2.4, name: '淨值（起點=1）', unit: '', digits: 3, series: [{name: '買進持有', data: B.bh.eq, color: cssv('--ink')}, ...B.rules.map((r, i) => ({name: r.name.split('：')[0], data: r.eq, color: pal[i]}))]},
+      {h: 1, name: '籌碼分數', unit: '分', series: [{name: '籌碼分數', data: B.score, color: slate, noLegend: true, marks: [[55, '55 做多'], [45, '45 做空']]}]},
+    ], {x: bx, xFull: B.dates, group: false});
+  }
   echarts.connect('g');
 }
 const ro = new ResizeObserver(() => charts.forEach(c => c.resize()));
