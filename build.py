@@ -40,9 +40,13 @@ def pct_rank(s, v):
 
 def load():
     raw = json.load(open(RAW, encoding="utf-8"))
+    return raw, frame_from_raw(raw)
+
+
+def frame_from_raw(raw):
     idx = pd.DataFrame(raw["taiex"], columns=["date", "open", "high", "low", "close"]).set_index("date")
-    df = idx.copy()
-    for d in df.index:
+    rows = []
+    for d in idx.index:
         s = raw["spot"].get(d) or {}
         m = raw["margin"].get(d) or {}
         mt = raw["maint"].get(d) or {}
@@ -66,11 +70,11 @@ def load():
             "tx_oi_all": lg.get("market_oi"),
             "pc_oi": pc.get("pc_oi"), "pc_vol": pc.get("pc_vol"),
         }
-        for k, v in row.items():
-            df.loc[d, k] = v
+        rows.append(row)
+    df = idx.join(pd.DataFrame(rows, index=idx.index))
     num_cols = [c for c in df.columns if c != "tx_month"]
     df[num_cols] = df[num_cols].apply(pd.to_numeric, errors="coerce")
-    return raw, df
+    return df
 
 
 def derive(df):
@@ -294,6 +298,12 @@ def main():
     td = tdcc_block(raw)
     sigs = signals(df, td)
     concl = conclusion(sigs, df, q)
+    try:
+        import backtest
+        bt = backtest.run(raw, frame_from_raw, derive, signals, td)
+    except Exception as e:  # 回測失敗不影響主頁面
+        print("回測略過：", repr(e))
+        bt = None
     cols = ["open", "high", "low", "close", "chg", "ret", "f_spot_yi", "t_spot_yi", "d_spot_yi",
             "f_spot_cum", "t_spot_cum", "d_spot_cum", "fin_yi", "fin_chg_yi", "short_lots", "short_ratio",
             "maint", "f_oi", "t_oi", "d_oi", "f_oi_amt", "tx_close", "basis", "basis_pct", "retail_ratio",
@@ -302,7 +312,7 @@ def main():
         "generated": raw["generated"],
         "dates": list(df.index),
         "s": {c: series(df[c]) for c in cols},
-        "quant": q, "signals": sigs, "conclusion": concl, "tdcc": td,
+        "quant": q, "signals": sigs, "backtest": bt, "conclusion": concl, "tdcc": td,
         "tx_month": [m if isinstance(m, str) else None for m in df["tx_month"].tolist()],
     }
     tpl = open(TEMPLATE, encoding="utf-8").read()
