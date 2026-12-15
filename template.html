@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股加權指數籌碼分析</title>
+<meta name="claude:search" content="台股加權指數的籌碼面儀表板，整合三大法人現貨買賣超、融資融券與融資維持率、期貨法人未平倉、期現貨價差、大額交易人與散戶多空比、選擇權 P/C 比及權值股千張大戶持股變化。每個面向有可縮放的互動圖表、量化統計表與自動產生的多空結論，類似財經媒體的籌碼週報。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9fb0bb);--red:light-dark(#e3120b,#ff4b3e);--green:light-dark(#008a17,#2fbf4a);--slate:light-dark(#2e6f8e,#6fb3d4);--panel:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#d5dde2,#2b3a43);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-top:6px solid var(--red);padding:18px 0 8px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;margin-bottom:12px}
+h1{font:700 clamp(30px,4.6vw,50px)/1.1 "Noto Serif TC",serif;margin:0 0 12px}
+h2{font:700 clamp(22px,2.6vw,30px)/1.2 "Noto Serif TC",serif;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 4px}
+.lede{font-size:17px;max-width:68ch;margin:0 0 6px}
+.meta{color:var(--mute);font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:12px 10px;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{border-bottom-color:var(--red);outline:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);margin:18px 0 0}
+.kpi{padding:12px 14px 14px 0;border-bottom:1px solid var(--rule)}
+.kpi b{display:block;font:700 26px/1.15 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi i{font-style:normal;font-size:13px;font-weight:600}
+.up{color:var(--red)}.dn{color:var(--green)}
+section{padding:34px 0 10px;border-bottom:1px solid var(--rule)}
+section>.wrap>p{max-width:75ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:10px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.chart{width:100%;height:420px}
+.chart.sm{height:300px}
+.chart.tall{height:520px}
+.gauge{background:var(--panel);padding:18px}
+.score{font:700 64px/1 Inter,sans-serif}
+.bar{height:10px;background:linear-gradient(90deg,var(--green),#c9c9c9 50%,var(--red));position:relative;margin:12px 0 4px}
+.bar em{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink)}
+.concl{margin:14px 0 0;padding:0 0 0 18px}.concl li{margin:6px 0}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}
+.sig{border-top:3px solid var(--rule);padding:10px 0}
+.sig.p{border-top-color:var(--red)}.sig.n{border-top-color:var(--green)}
+.sig small{font-size:13px;color:var(--mute)}
+.sig strong{display:block;font-size:16px;margin:2px 0}
+.sig p{margin:0;font-size:14px;color:var(--mute)}
+.tag{font-size:12px;font-weight:700;padding:1px 6px;margin-left:6px;border:1px solid currentColor}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px}
+.note{background:var(--panel);padding:12px 16px;font-size:15px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
+.spark{width:90px;height:24px;vertical-align:middle}
+footer{padding:28px 0 60px;color:var(--mute);font-size:14px}
+footer a,section a{color:var(--slate)}
+code{background:var(--panel);padding:1px 5px;font-size:13px;overflow-wrap:anywhere}
+.loading{color:var(--mute);padding:40px 0}
+@media(max-width:600px){table{font-size:13px}.chart{height:360px}.chart.tall{height:460px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="tab">台股籌碼面</span>
+<h1 id="headline">台股加權指數籌碼分析</h1>
+<p class="lede" id="lede">正在載入資料與圖表…</p>
+<p class="meta" id="meta"></p>
+<div class="kpis" id="kpis"></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#summary">結論</a><a href="#spot">三大法人</a><a href="#margin">融資融券</a><a href="#futures">期貨法人</a><a href="#basis">期現貨價差</a><a href="#smart">Smart money</a><a href="#holders">大戶持股</a><a href="#quant">量化統計</a><a href="#method">資料與方法</a>
+</div></nav>
+
+<section id="summary"><div class="wrap">
+<div class="hero">
+<div><h2>加權指數與外資買賣超</h2><p class="meta">拖曳或滾輪可縮放期間，所有圖表的時間軸同步。紅色為買超／上漲，綠色為賣超／下跌（台股慣例）。</p><div class="chart tall" id="c_hero"></div></div>
+<div class="gauge" id="gauge"></div>
+</div>
+<h3>各面向訊號</h3>
+<div class="sigs" id="sigs"></div>
+</div></section>
+
+<section id="spot"><div class="wrap">
+<h2>三大法人現貨買賣超</h2>
+<p id="spot_txt"></p>
+<div class="grid2"><div class="chart" id="c_spot"></div><div class="chart" id="c_spotcum"></div></div>
+</div></section>
+
+<section id="margin"><div class="wrap">
+<h2>融資融券與融資維持率</h2>
+<p id="margin_txt"></p>
+<div class="grid2"><div class="chart" id="c_margin"></div><div class="chart" id="c_maint"></div></div>
+<div class="note">融資維持率為估算值：Σ(各股融資餘額張數 × 1,000 × 當日收盤價) ÷ 全市場融資金額餘額。一般以 160% 以上為安全、140% 以下為警戒、130% 附近常見斷頭賣壓。</div>
+</div></section>
+
+<section id="futures"><div class="wrap">
+<h2>期貨市場三大法人</h2>
+<p id="fut_txt"></p>
+<div class="chart" id="c_fut"></div>
+<div class="note">投信的台指期大量淨多單主要來自槓桿型與期貨型 ETF 的避險與曝險部位，方向性意義較低；判斷法人看法時以外資淨部位與其變化為主。</div>
+</div></section>
+
+<section id="basis"><div class="wrap">
+<h2>現貨與期貨折溢價</h2>
+<p id="basis_txt"></p>
+<div class="chart" id="c_basis"></div>
+<div class="note">價差 = 台指期近月合約收盤價 − 加權指數收盤價。正值為正價差（期貨溢價），負值為逆價差（期貨折價）。每月第三個星期三結算後近月合約換月，價差會跳動；6–8 月除權息旺季，期貨會預先反映除息點數而呈現結構性逆價差。</div>
+</div></section>
+
+<section id="smart"><div class="wrap">
+<h2>Smart money 進出</h2>
+<p id="smart_txt"></p>
+<div class="grid2"><div class="chart" id="c_large"></div><div class="chart" id="c_retail"></div></div>
+<div class="chart sm" id="c_pc"></div>
+</div></section>
+
+<section id="holders"><div class="wrap">
+<h2>大戶持股變化</h2>
+<p id="hold_txt"></p>
+<div class="chart sm" id="c_hold"></div><div class="scroll"><table id="t_hold"></table></div>
+</div></section>
+
+<section id="quant"><div class="wrap">
+<h2>量化統計</h2>
+<p>以本期間每日資料計算各指標「目前值在期間內的百分位」，以及指標與加權指數未來 5 日、20 日報酬的 Spearman 等級相關係數。最後兩欄把樣本依指標中位數分成高、低兩組，比較兩組之後 5 日的平均報酬。</p>
+<div class="scroll"><table id="t_quant"></table></div>
+<p class="meta">樣本約半年，相鄰日的未來報酬互相重疊，相關係數的有效樣本數遠低於天數，只能視為描述性統計，不代表穩定的預測力。</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+<h2>資料來源與指標定義</h2>
+<div class="grid2">
+<div>
+<h3>資料來源（皆為公開資料）</h3>
+<ul>
+<li>臺灣證券交易所：<a href="https://www.twse.com.tw/zh/trading/foreign/bfi82u.html">三大法人買賣金額統計</a>、<a href="https://www.twse.com.tw/zh/trading/margin/mi-margn.html">融資融券餘額</a>、<a href="https://www.twse.com.tw/zh/indices/taiex/mi-5min-hist.html">加權指數歷史資料</a>、每日收盤行情</li>
+<li>臺灣期貨交易所：<a href="https://www.taifex.com.tw/cht/3/futContractsDate">三大法人期貨未平倉</a>、<a href="https://www.taifex.com.tw/cht/3/futDailyMarketReport">期貨每日行情</a>、<a href="https://www.taifex.com.tw/cht/3/largeTraderFutQry">大額交易人未沖銷部位</a>、<a href="https://www.taifex.com.tw/cht/3/pcRatio">買賣權未平倉比</a></li>
+<li>臺灣集中保管結算所：<a href="https://www.tdcc.com.tw/portal/zh/smWeb/qryStock">集保戶股權分散表</a></li>
+</ul>
+</div>
+<div>
+<h3>指標定義</h3>
+<ul>
+<li>外資現貨＝外資及陸資（不含外資自營商）＋外資自營商；自營商＝自行買賣＋避險。</li>
+<li>小台散戶多空比＝−（三大法人小型臺指淨未平倉合計）÷ 小型臺指全市場未平倉量。</li>
+<li>前十大特定法人淨部位＝臺股期貨（含小台、微台折算）所有月份，前十大特定法人買方減賣方未沖銷口數。</li>
+<li>千張大戶持股比＝持股 1,000 張以上股東合計持股比例；權值股指標依市值加權，散戶為持股 50 張以下。</li>
+<li>籌碼分數＝各面向訊號（偏多 +1、中性 0、偏空 −1）平均後換算為 0–100。</li>
+</ul>
+</div>
+</div>
+<h3>如何更新</h3>
+<p>在資料夾內依序執行 <code>python fetch.py</code>（抓新資料，舊資料走快取）與 <code>python build.py</code>（重算指標並產生 dashboard.html）。證交所融資資料約於每日 21:30 後公布，集保股權分散表每週五後更新。</p>
+</div></section>
+
+<footer><div class="wrap">本頁僅為公開資料的量化整理，不構成投資建議。<span id="gen"></span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+<script>
+{
+const D = /*__DATA__*/null;
+const S = D.s, X = D.dates.map(d => d.slice(5));
+const fmt = (v, d = 0) => v == null ? '—' : v.toLocaleString('zh-TW', {minimumFractionDigits: d, maximumFractionDigits: d});
+const sgn = (v, d = 0) => v == null ? '—' : (v > 0 ? '+' : '') + fmt(v, d);
+const lastv = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
+const lasti = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return i; return -1; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const PAL = {
+  light: {'--ink': '#121212', '--mute': '#5b6670', '--rule': '#d5dde2', '--bg': '#ffffff', '--red': '#e3120b', '--green': '#008a17', '--slate': '#2e6f8e', '--s1': '#257de0', '--s2': '#f47230', '--s3': '#00b894'},
+  dark: {'--ink': '#eef2f4', '--mute': '#9fb0bb', '--rule': '#2b3a43', '--bg': '#10191e', '--red': '#ff4b3e', '--green': '#2fbf4a', '--slate': '#6fb3d4', '--s1': '#338ced', '--s2': '#e76624', '--s3': '#00a888'},
+};
+const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+const cssv = n => PAL[isDark() ? 'dark' : 'light'][n];
+const C = D.conclusion;
+
+/* ---------- 文字區 ---------- */
+$('headline').textContent = C.head + '：' + (D.signals.find(s => s.score !== 0) || {title: ''}).title;
+$('lede').textContent = C.lines[0] + ' ' + (C.lines[1] || '');
+$('meta').textContent = `資料期間 ${D.dates[0]} 至 ${D.dates[D.dates.length - 1]}（${D.dates.length} 個交易日）· 產生時間 ${D.generated.replace('T', ' ')}`;
+const cls = v => v > 0 ? 'up' : v < 0 ? 'dn' : '';
+const kp = [
+  ['加權指數', fmt(lastv(S.close), 2), `${sgn(lastv(S.chg), 2)}（${sgn(lastv(S.ret), 2)}%）`, lastv(S.chg)],
+  ['外資現貨（億）', sgn(lastv(S.f_spot_yi), 1), `${D.dates[lasti(S.f_spot_yi)].slice(5)}`, lastv(S.f_spot_yi)],
+  ['外資台指期淨單（口）', sgn(lastv(S.f_oi)), `${D.dates[lasti(S.f_oi)].slice(5)}`, lastv(S.f_oi)],
+  ['融資維持率', fmt(lastv(S.maint), 1) + '%', `融資餘額 ${fmt(lastv(S.fin_yi), 0)} 億`, 0],
+  ['小台散戶多空比', sgn(lastv(S.retail_ratio), 1) + '%', '反向指標', -lastv(S.retail_ratio)],
+  ['籌碼分數', String(C.score), C.tone, C.score - 50],
+];
+$('kpis').innerHTML = kp.map(k => `<div class="kpi"><span>${esc(k[0])}</span><b class="${cls(k[3])}">${esc(k[1])}</b><i class="${cls(k[3])}">${esc(k[2])}</i></div>`).join('');
+$('gauge').innerHTML = `<span class="meta">綜合籌碼分數</span><div class="score">${C.score}</div><div class="bar"><em style="left:calc(${C.score}% - 2px)"></em></div><div class="meta" style="display:flex;justify-content:space-between"><span>偏空 0</span><span>50</span><span>100 偏多</span></div><h3>${esc(C.head)}</h3><ul class="concl">${C.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+const tagTxt = s => s > 0 ? '偏多' : s < 0 ? '偏空' : '中性';
+$('sigs').innerHTML = D.signals.map(s => `<div class="sig ${s.score > 0 ? 'p' : s.score < 0 ? 'n' : ''}"><small>${esc(s.area)}<span class="tag ${cls(s.score)}">${s.score > 0 ? '▲' : s.score < 0 ? '▼' : '■'} ${tagTxt(s.score)}</span></small><strong>${esc(s.title)}</strong><p>${esc(s.why)}</p></div>`).join('');
+
+const sum = (a, n) => a.slice(-n).reduce((x, y) => x + (y || 0), 0);
+$('spot_txt').textContent = `近 5 日外資 ${sgn(sum(S.f_spot_yi, 5), 0)} 億、投信 ${sgn(sum(S.t_spot_yi, 5), 0)} 億、自營商 ${sgn(sum(S.d_spot_yi, 5), 0)} 億；近 20 日外資累計 ${sgn(sum(S.f_spot_yi, 20), 0)} 億。整段期間外資累計 ${sgn(lastv(S.f_spot_cum), 0)} 億，投信累計 ${sgn(lastv(S.t_spot_cum), 0)} 億。`;
+const fi = lasti(S.fin_yi);
+$('margin_txt').textContent = `融資餘額 ${fmt(S.fin_yi[fi], 0)} 億，5 日前 ${fmt(S.fin_yi[fi - 5], 0)} 億，期初 ${fmt(S.fin_yi.find(v => v != null), 0)} 億；融券 ${fmt(S.short_lots[fi])} 張，券資比 ${fmt(S.short_ratio[fi], 2)}%。估算融資維持率 ${fmt(lastv(S.maint), 1)}%，近 60 日區間 ${fmt(Math.min(...S.maint.filter(v => v != null)), 1)}%–${fmt(Math.max(...S.maint.filter(v => v != null)), 1)}%。`;
+const oi = lasti(S.f_oi);
+$('fut_txt').textContent = `外資台指期淨未平倉 ${sgn(S.f_oi[oi])} 口（5 日前 ${sgn(S.f_oi[oi - 5])} 口，期間最高 ${sgn(Math.max(...S.f_oi.filter(v => v != null)))}、最低 ${sgn(Math.min(...S.f_oi.filter(v => v != null)))}）；投信 ${sgn(S.t_oi[oi])} 口、自營商 ${sgn(S.d_oi[oi])} 口。外資淨部位契約金額約 ${sgn((S.f_oi_amt[oi] || 0) / 1e8, 0)} 億。`;
+const bi = lasti(S.basis), bs = S.basis.filter(v => v != null);
+$('basis_txt').textContent = `最新近月價差 ${sgn(S.basis[bi])} 點（${sgn(S.basis_pct[bi], 2)}%），期間平均 ${sgn(bs.reduce((a, b) => a + b, 0) / bs.length, 0)} 點，正價差天數 ${bs.filter(v => v > 0).length} / ${bs.length} 天。`;
+$('smart_txt').textContent = `前十大特定法人台指淨部位 ${sgn(lastv(S.top10_inst))} 口，前五大交易人（不分身份）淨部位 ${sgn(lastv(S.top5_all))} 口；小台散戶多空比 ${sgn(lastv(S.retail_ratio), 1)}%；選擇權 P/C 未平倉比 ${fmt(lastv(S.pc_oi), 1)}%。特定法人與大額交易人被視為資訊較充分的資金（smart money），散戶多空比則作為反向指標。`;
+const T = D.tdcc;
+$('hold_txt').textContent = T.latest == null ? '大戶資料不足。' : `市值前 ${T.stocks.length} 大上市股（約占大盤市值多數）依市值加權的千張大戶持股比為 ${fmt(T.latest, 2)}%，較上週 ${sgn(T.chg1, 2)}、較 4 週前 ${sgn(T.chg4, 2)} 個百分點。下表列出各權值股大戶持股與變化。`;
+$('gen').textContent = ` 產生時間 ${D.generated.replace('T', ' ')}。`;
+
+/* ---------- 表格 ---------- */
+const spark = (v) => {
+  const a = v.filter(x => x != null); if (a.length < 2) return '';
+  const mn = Math.min(...a), mx = Math.max(...a), r = mx - mn || 1;
+  const pts = v.map((x, i) => x == null ? null : `${(i / (v.length - 1) * 88 + 1).toFixed(1)},${(22 - (x - mn) / r * 20).toFixed(1)}`).filter(Boolean).join(' ');
+  return `<svg class="spark" viewBox="0 0 90 24"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${pts}"/></svg>`;
+};
+$('t_hold').innerHTML = `<thead><tr><th>個股</th><th>千張大戶%</th><th>週變化</th><th>4週變化</th><th>期間變化</th><th>50張以下%</th><th>趨勢</th></tr></thead><tbody>` +
+  T.stocks.map(s => `<tr><td>${esc(s.code)} ${esc(s.name)}</td><td>${fmt(s.big, 2)}</td><td class="${cls(s.d1)}">${sgn(s.d1, 2)}</td><td class="${cls(s.d4)}">${sgn(s.d4, 2)}</td><td class="${cls(s.d12)}">${sgn(s.d12, 2)}</td><td>${fmt(s.retail, 2)}</td><td>${spark(s.spark)}</td></tr>`).join('') + '</tbody>';
+$('t_quant').innerHTML = `<thead><tr><th>指標</th><th>目前值</th><th>期間百分位</th><th>相關(未來5日)</th><th>相關(未來20日)</th><th>高於中位數→5日報酬</th><th>低於中位數→5日報酬</th><th>解讀方向</th></tr></thead><tbody>` +
+  D.quant.map(r => `<tr><td>${esc(r.name)}</td><td>${(['%'].includes(r.unit) && !/變化|價差|多空比/.test(r.name) ? fmt : sgn)(r.cur, r.unit === '口' ? 0 : 2)} ${esc(r.unit)}</td><td>${fmt(r.pct, 0)}</td><td class="${cls(r.ic5)}">${sgn(r.ic5, 2)}</td><td class="${cls(r.ic20)}">${sgn(r.ic20, 2)}</td><td class="${cls(r.hi)}">${sgn(r.hi, 2)}%</td><td class="${cls(r.lo)}">${sgn(r.lo, 2)}%</td><td>${r.sign > 0 ? '越高越偏多' : '反向指標'}</td></tr>`).join('') + '</tbody>';
+
+/* ---------- 圖表 ---------- */
+const charts = [];
+function panels(el, defs, opt = {}) {
+  // defs: [{h: 高度比例, name, series:[{name,data,type,color,area}], unit, marks}]
+  const ink = cssv('--ink'), mute = cssv('--mute'), rule = cssv('--rule');
+  const hasLeg = defs.some(d => d.series.some(x => !x.noLegend)), top = hasLeg ? 52 : 30, bottom = 34, gap = 26, H = el.clientHeight - top - bottom - gap * (defs.length - 1);
+  const tot = defs.reduce((a, d) => a + d.h, 0);
+  let y = top;
+  const grid = [], xAxis = [], yAxis = [], series = [];
+  defs.forEach((d, i) => {
+    const h = H * d.h / tot;
+    grid.push({left: 62, right: 14, top: y, height: h});
+    xAxis.push({type: 'category', data: opt.x || X, gridIndex: i, boundaryGap: true, axisLabel: {show: i === defs.length - 1, color: mute, fontSize: 11}, axisLine: {lineStyle: {color: rule}}, axisTick: {show: false}});
+    yAxis.push({gridIndex: i, scale: d.scale !== false, name: d.name, nameGap: 6, nameTextStyle: {color: mute, align: 'left', fontSize: 12, padding: [0, 0, 0, -56]}, splitNumber: 3, axisLabel: {color: mute, fontSize: 11, formatter: v => Math.abs(v) >= 1e4 ? (v / 1e4) + '萬' : v}, splitLine: {lineStyle: {color: rule, type: 'dashed'}}});
+    d.series.forEach(s => {
+      const o = {name: s.name, type: s.type || 'line', xAxisIndex: i, yAxisIndex: i, data: s.data, symbol: 'none', smooth: false, connectNulls: true, lineStyle: {width: 2, color: s.color}, itemStyle: {color: s.color}, emphasis: {disabled: true}, tooltipUnit: d.unit, digits: s.digits ?? d.digits ?? 0};
+      if (o.type === 'bar') { o.barMaxWidth = 8; o.itemStyle = {color: p => (p.value >= 0 ? cssv('--red') : cssv('--green')), borderRadius: [2, 2, 0, 0]}; if (s.color) o.itemStyle.color = s.color; }
+      if (s.marks) o.markLine = {silent: true, symbol: 'none', label: {color: mute, fontSize: 11, formatter: '{b}', position: 'insideEndTop'}, lineStyle: {color: mute, type: 'dotted'}, data: s.marks.map(m => ({yAxis: m[0], name: m[1]}))};
+      if (s.area) o.areaStyle = {opacity: .08, color: s.color};
+      series.push(o);
+    });
+    y += h + gap;
+  });
+  const names = series.map(s => s.name);
+  const chart = echarts.init(el, null, {renderer: 'canvas'});
+  chart.setOption({
+    animation: false, textStyle: {fontFamily: 'Inter, "Noto Sans TC", sans-serif', color: ink},
+    legend: {top: 0, left: 0, data: [...new Set(names)].filter((n, i, a) => defs.flatMap(d => d.series).filter(s => s.name === n && !s.noLegend).length), textStyle: {color: ink, fontSize: 12}, itemWidth: 14, itemHeight: 8, icon: 'roundRect'},
+    tooltip: {trigger: 'axis', confine: true, backgroundColor: cssv('--bg'), borderColor: rule, textStyle: {color: ink, fontSize: 12},
+      axisPointer: {type: 'line', lineStyle: {color: mute}},
+      formatter: ps => { const i = ps[0].dataIndex; return `<b>${(opt.xFull || D.dates)[i]}</b><br>` + ps.map(p => { const s = series[p.seriesIndex]; return `${p.marker}${esc(p.seriesName)}　<b>${p.value == null ? '—' : sgn2(p.value, s.digits)}</b> ${esc(s.tooltipUnit || '')}`; }).join('<br>'); }},
+    axisPointer: {link: [{xAxisIndex: 'all'}]},
+    dataZoom: [{type: 'inside', xAxisIndex: xAxis.map((_, i) => i), start: opt.start ?? 0}],
+    grid, xAxis, yAxis, series,
+  });
+  chart.group = opt.group === false ? undefined : 'g';
+  charts.push(chart);
+  return chart;
+}
+const sgn2 = (v, d) => (typeof v === 'number' ? v.toLocaleString('zh-TW', {minimumFractionDigits: d, maximumFractionDigits: d}) : v);
+const idxPanel = h => ({h, name: '加權指數', unit: '點', digits: 2, series: [{name: '加權指數', data: S.close, color: cssv('--ink'), digits: 2, noLegend: true}]});
+
+function drawAll() {
+  charts.splice(0).forEach(c => c.dispose());
+  const s1 = cssv('--s1'), s2 = cssv('--s2'), s3 = cssv('--s3'), red = cssv('--red'), green = cssv('--green'), slate = cssv('--slate');
+  panels($('c_hero'), [idxPanel(3), {h: 2, name: '外資買賣超(億)', unit: '億', digits: 1, series: [{name: '外資現貨', data: S.f_spot_yi, type: 'bar', noLegend: true}]}, {h: 1.6, name: '外資台指期淨單(口)', unit: '口', series: [{name: '外資台指期淨未平倉', data: S.f_oi, color: slate, area: true, noLegend: true}]}]);
+  panels($('c_spot'), [idxPanel(1.2), {h: 1, name: '外資(億)', unit: '億', digits: 1, series: [{name: '外資', data: S.f_spot_yi, type: 'bar', noLegend: true}]}, {h: 1, name: '投信(億)', unit: '億', digits: 1, series: [{name: '投信', data: S.t_spot_yi, type: 'bar', noLegend: true}]}, {h: 1, name: '自營商(億)', unit: '億', digits: 1, series: [{name: '自營商', data: S.d_spot_yi, type: 'bar', noLegend: true}]}]);
+  panels($('c_spotcum'), [{h: 1, name: '期間累計買賣超(億)', unit: '億', scale: false, series: [{name: '外資', data: S.f_spot_cum, color: s1}, {name: '投信', data: S.t_spot_cum, color: s2}, {name: '自營商', data: S.d_spot_cum, color: s3}]}]);
+  panels($('c_margin'), [idxPanel(1.2), {h: 1.2, name: '融資餘額(億)', unit: '億', series: [{name: '融資餘額', data: S.fin_yi, color: s2, noLegend: true}]}, {h: 1, name: '融資增減(億)', unit: '億', digits: 1, series: [{name: '融資增減', data: S.fin_chg_yi, type: 'bar', noLegend: true}]}, {h: 1, name: '券資比(%)', unit: '%', digits: 2, series: [{name: '券資比', data: S.short_ratio, color: s1, noLegend: true}]}]);
+  panels($('c_maint'), [idxPanel(1), {h: 1.6, name: '融資維持率(%)', unit: '%', digits: 1, series: [{name: '融資維持率', data: S.maint, color: s2, noLegend: true, marks: [[160, '160% 安全'], [140, '140% 警戒'], [130, '130% 斷頭']]}]}]);
+  panels($('c_fut'), [idxPanel(1.2), {h: 2, name: '台指期淨未平倉(口)', unit: '口', series: [{name: '外資', data: S.f_oi, color: s1}, {name: '投信', data: S.t_oi, color: s2}, {name: '自營商', data: S.d_oi, color: s3}]}]);
+  panels($('c_basis'), [idxPanel(1.3), {h: 1.3, name: '近月價差(點)', unit: '點', series: [{name: '期現貨價差', data: S.basis, type: 'bar', noLegend: true}]}, {h: 1, name: '價差(%)', unit: '%', digits: 2, series: [{name: '價差比例', data: S.basis_pct, color: slate, noLegend: true}]}]);
+  panels($('c_large'), [idxPanel(1), {h: 1.6, name: '台指淨部位(口)', unit: '口', series: [{name: '前十大特定法人', data: S.top10_inst, color: s1}, {name: '前五大交易人', data: S.top5_all, color: s2}]}]);
+  panels($('c_retail'), [idxPanel(1), {h: 1.6, name: '小台散戶多空比(%)', unit: '%', digits: 1, series: [{name: '散戶多空比', data: S.retail_ratio, type: 'bar', noLegend: true}]}]);
+  panels($('c_pc'), [{h: 1, name: 'P/C 比(%)', unit: '%', digits: 1, series: [{name: '未平倉 P/C', data: S.pc_oi, color: s1, marks: [[100, '100%']]}, {name: '成交量 P/C', data: S.pc_vol, color: s2}]}]);
+  if (T.weeks.length) panels($('c_hold'), [{h: 1, name: '權值股千張大戶持股(%)', unit: '%', digits: 2, series: [{name: '千張大戶持股比', data: T.agg, color: red, area: true, noLegend: true}]}], {x: T.weeks.map(w => w.slice(5)), xFull: T.weeks, group: false});
+  echarts.connect('g');
+}
+const ro = new ResizeObserver(() => charts.forEach(c => c.resize()));
+ro.observe(document.body);
+const mo = new MutationObserver(drawAll);
+mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+drawAll();
+}
+</script>
+</body>
+</html>
