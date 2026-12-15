@@ -309,6 +309,12 @@ def main():
     data = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
     html = tpl.replace("/*__DATA__*/null", data)
     open(OUT_HTML, "w", encoding="utf-8").write(html)
+    summary = {"date": payload["dates"][-1], "close": clean(df["close"].iloc[-1]),
+               "chg": clean(df["chg"].iloc[-1]), "ret": clean(df["ret"].iloc[-1]),
+               "head": concl["head"], "score": concl["score"], "lines": concl["lines"],
+               "signals": sigs}
+    with open(os.path.join(BASE, "data", "summary.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=1)
     print("完成 →", OUT_HTML, f"({len(html)//1024} KB)")
     print(concl["head"], concl["score"])
     for l in concl["lines"]:
