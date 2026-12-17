@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onshore USDTWD Swap Rate 與美台利差比較</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/fa.css">
+    <script src="assets/chart.umd.js"></script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        /* 捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8FAFC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* 表格輸入框樣式 */
+        .table-input {
+            background-color: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            color: #0F172A;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem;
+            width: 100%;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .table-input:focus {
+            outline: none;
+            border-color: #DC2626;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16);
+        }
+        /* 手機：表格保留可讀寬度，改為左右滑動 */
+        @media (max-width: 767px) {
+            .overflow-x-auto > table { min-width: 720px; }
+            .overflow-x-auto > table:has(#dataTableBody) { min-width: 940px; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導航列 (白底 + 頂部金融紅邊條) -->
+    <header class="bg-white border-b border-slateui-border border-t-4 border-t-finred sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-slateui-text tracking-tight flex items-center gap-2 flex-wrap">
+                    <span class="w-2.5 h-6 bg-finred rounded-sm inline-block"></span>
+                    Onshore USDTWD Swap Rate 與美台利差比較
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-finred-light text-finred border border-finred-border">CIP 互動儀表板</span>
+                </h1>
+                <p class="text-xs text-slateui-muted mt-0.5">涵蓋 1M / 3M / 6M / 9M / 12M・TAIFX3 與 TAIBOR 利差基準・基準日 <span data-k="asof"></span>・更新 <span data-k="updated"></span></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <button id="btnReset" class="flex-1 md:flex-none px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slateui-body border border-slate-300 transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-rotate-left text-slateui-muted"></i> 一鍵重設
+                </button>
+                <button id="btnExportCsv" class="flex-1 md:flex-none px-3 py-1.5 text-xs font-semibold rounded-lg bg-finred hover:bg-finred-hover text-white transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-file-csv"></i> 匯出 CSV
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 提示訊息 Toast (不使用 alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-2.5 text-sm border border-slate-700">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-red-400"></i>
+            <span id="toastMsg">操作完成</span>
+        </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- 1. KPI 摘要列 -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Spot 輸入卡片 -->
+            <div class="bg-white border border-slateui-border rounded-xl p-4 shadow-sm hover:border-slate-300 transition">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-semibold text-slateui-muted">即期匯率 Spot</span>
+                    <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slateui-body">可編輯</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <input id="globalSpotInput" type="number" step="0.001" class="text-2xl font-bold font-mono text-slateui-text bg-transparent border-b-2 border-dashed border-slate-300 focus:border-finred focus:outline-none w-28 pb-0.5 transition">
+                    <span class="text-[11px] font-medium text-slateui-muted">TWD</span>
+                </div>
+                <p class="text-[11px] text-slateui-soft mt-2">央行公布銀行間收盤價 <span data-k="spot_date"></span></p>
+            </div>
+
+            <!-- 3M 美台利差 -->
+            <div class="bg-white border border-slateui-border rounded-xl p-4 shadow-sm hover:border-slate-300 transition">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-semibold text-slateui-muted">3M 美台利差</span>
+                    <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slateui-body">90D</span>
+                </div>
+                <div id="kpi3mSpread" class="text-2xl font-bold font-mono text-slateui-body">–</div>
+                <p class="text-[11px] text-slateui-soft mt-2">TAIFX3 − TAIBOR</p>
+            </div>
+
+            <!-- 3M Implied Swap Rate -->
+            <div class="bg-white border border-slateui-border rounded-xl p-4 shadow-sm hover:border-slate-300 transition">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-semibold text-slateui-muted">3M Implied Swap</span>
+                    <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-finred-light text-finred border border-finred-border">90D</span>
+                </div>
+                <div id="kpi3mSwap" class="text-2xl font-bold font-mono text-finred">–</div>
+                <p class="text-[11px] text-slateui-soft mt-2">由 Swap Points 年化（避險成本）</p>
+            </div>
+
+            <!-- 12M 美台利差 -->
+            <div class="bg-white border border-slateui-border rounded-xl p-4 shadow-sm hover:border-slate-300 transition">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-semibold text-slateui-muted">12M 美台利差</span>
+                    <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slateui-body">365D</span>
+                </div>
+                <div id="kpi12mSpread" class="text-2xl font-bold font-mono text-slateui-body">–</div>
+                <p class="text-[11px] text-slateui-soft mt-2">TAIFX3 − TAIBOR</p>
+            </div>
+
+            <!-- 12M Basis 偏離度 & 資金狀態 -->
+            <div class="bg-white border border-slateui-border rounded-xl p-4 shadow-sm hover:border-slate-300 transition">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-semibold text-slateui-muted">12M Basis</span>
+                    <i id="kpiStatusIcon" class="fa-solid fa-fire text-finred text-xs"></i>
+                </div>
+                <div id="kpi12mBasis" class="text-xl font-bold font-mono text-finred">–</div>
+                <div class="mt-2">
+                    <span id="kpiStatusBadge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-finred-light text-finred border border-finred-border">
+                        –
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 資料日期、核對結果與點數快速匯入 -->
+        <section class="bg-white border border-slateui-border rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="w-2 h-2 rounded-full bg-finred"></span>
+                    <h2 class="text-sm font-bold text-slateui-text">本期資料來源與核對</h2>
+                    <span id="activeSourceBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-finred-light text-finred border border-finred-border">公開來源資料</span>
+                </div>
+                <span class="text-[11px] text-slateui-muted">每日約 08:00 更新，顯示最近一個營業日的資料</span>
+            </div>
+            <div id="sourceList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            <div id="warnBox" class="hidden text-xs leading-relaxed text-slateui-body bg-amber-50 border border-amber-200 rounded-lg p-3"></div>
+
+            <!-- 快速貼上 / 匯入即時點數區 -->
+            <div class="bg-slate-50 border border-slateui-border rounded-lg p-3.5 space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <label for="quickPasteInput" class="text-xs font-bold text-slateui-text flex items-center gap-1.5">
+                        <i class="fa-solid fa-paste text-finred"></i>
+                        快速貼上 / 匯入即時點數（1M, 3M, 6M, 9M, 12M，以逗號或空白分隔）
+                    </label>
+                    <span class="text-[11px] text-slateui-muted font-mono">1 點 = 0.001 TWD</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="quickPasteInput" type="text" placeholder="可貼上 Bloomberg 境內換匯點，例如：-76, -235, -482, -730, -973" class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono text-slateui-text focus:outline-none focus:border-finred focus:ring-2 focus:ring-red-100">
+                    <button id="btnApplyQuickPaste" class="px-4 py-2 text-xs font-semibold rounded-lg bg-finred hover:bg-finred-hover text-white transition whitespace-nowrap shadow-sm flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-bolt"></i> 立即套用
+                    </button>
+                    <button id="btnFillSamplePaste" class="px-3 py-2 text-xs font-medium rounded-lg bg-white hover:bg-slate-100 text-slateui-body border border-slate-300 transition whitespace-nowrap">
+                        帶入本期點數
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Chart.js 雙互動圖表 -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 主圖表 (占 2 欄) -->
+            <div class="lg:col-span-2 bg-white border border-slateui-border rounded-xl p-4 sm:p-5 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base font-bold text-slateui-text flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-finred"></span>
+                            各天期美台利差與 Implied Swap Rate 比較
+                        </h2>
+                        <p class="text-xs text-slateui-muted mt-0.5">深灰：美台利差 (%)・金融紅：Implied Swap Rate (%)・淺灰虛線：Swap Points (副軸)</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                            <button id="btnChartLine" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-finred text-white shadow-sm transition">曲線圖</button>
+                            <button id="btnChartBar" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slateui-body hover:text-slateui-text transition">長條圖</button>
+                        </div>
+                        <button id="btnTogglePoints" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slateui-body border border-slate-300 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye text-slateui-muted"></i> Swap Points
+                        </button>
+                    </div>
+                </div>
+                <div class="relative flex-1 min-h-[290px] w-full">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 次圖表：Basis 偏離度 (占 1 欄) -->
+            <div class="bg-white border border-slateui-border rounded-xl p-4 sm:p-5 shadow-sm flex flex-col">
+                <div class="mb-4 pb-3 border-b border-slate-100">
+                    <h2 class="text-base font-bold text-slateui-text flex items-center gap-2">
+                        <span class="w-1 h-4 rounded-sm bg-finred inline-block"></span>
+                        Basis (%)
+                    </h2>
+                    <p class="text-xs text-slateui-muted mt-0.5">換匯隱含美元利率 − TAIFX3</p>
+                </div>
+                <div class="relative flex-1 min-h-[250px] w-full">
+                    <canvas id="basisChart"></canvas>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slateui-muted flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-finred mt-0.5"></i>
+                    <span>紅色正值＝經換匯取得美元比 TAIFX3 拆款貴，換匯市場美元偏緊、避險成本高於利差。灰色負值＝經換匯取得美元較便宜，避險成本低於利差。TAIFX3 為賣方報價（offer），會使 Basis 偏負。</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. CIP 雙向試算表格 (1M、3M、6M、9M、12M) -->
+        <section class="bg-white border border-slateui-border rounded-xl shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slateui-border flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-slateui-text flex items-center gap-2">
+                        <i class="fa-solid fa-calculator text-finred"></i>
+                        CIP 雙向試算表格（1M–12M）
+                    </h2>
+                    <p class="text-xs text-slateui-muted mt-0.5">台幣 ACT/365、美元 ACT/360。換匯隱含美元利率 ＝ [ S/F × (1＋TAIBOR×天數/365) − 1 ] × 360/天數。欄位可直接編輯重算</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                    <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <span class="text-xs font-semibold text-slateui-body">試算模式：</span>
+                        <select id="calcMode" class="bg-transparent text-xs font-bold text-finred focus:outline-none cursor-pointer">
+                            <option value="pointsToRate" class="bg-white text-slate-900">由 Swap Points 反推 Swap Rate</option>
+                            <option value="rateToPoints" class="bg-white text-slate-900">由利率換算 Swap Points</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead class="bg-slate-100 text-xs uppercase text-slateui-body border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3 font-bold text-slateui-text">天期 (天數)</th>
+                            <th class="px-4 py-3 text-right font-bold">TAIFX3 (%)<br><span class="text-[10px] font-normal text-slateui-muted">美元 ACT/360</span></th>
+                            <th class="px-4 py-3 text-right font-bold">TAIBOR (%)<br><span class="text-[10px] font-normal text-slateui-muted">台幣 ACT/365</span></th>
+                            <th class="px-4 py-3 text-right font-bold text-slateui-body">美台利差 (%)<br><span class="text-[10px] font-normal text-slateui-muted">TAIFX3 − TAIBOR</span></th>
+                            <th class="px-4 py-3 text-right font-bold text-slateui-body">Swap Points (點)<br><span class="text-[10px] font-normal text-slateui-muted">1 點 = 0.001 TWD</span></th>
+                            <th class="px-4 py-3 text-right font-bold text-finred">Implied Swap Rate<br><span class="text-[10px] font-normal text-red-500">年化換算 (%)</span></th>
+                            <th class="px-4 py-3 text-right font-bold text-slateui-body">換匯隱含美元利率<br><span class="text-[10px] font-normal text-slateui-muted">ACT/360 (%)</span></th>
+                            <th class="px-4 py-3 text-right font-bold text-finred">Basis<br><span class="text-[10px] font-normal text-red-500">隱含美元 − TAIFX3</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-slate-200">
+                        <!-- 由 JS 動態生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. 美國貨幣市場與台灣利率市場新聞 -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-base font-bold text-slateui-text flex items-center gap-2">
+                    <i class="fa-regular fa-newspaper text-finred"></i>
+                    美國貨幣市場與台灣利率市場新聞
+                </h2>
+                <span class="text-xs text-slateui-muted">重點總經與央行利率決策摘要</span>
+            </div>
+            <div id="newsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- 6. 對未來 Onshore USDTWD Swap Rate 走勢看法與情境分析 -->
+        <section class="bg-white border border-slateui-border rounded-xl p-5 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <h2 class="text-base font-bold text-slateui-text flex items-center gap-2">
+                    <i class="fa-solid fa-compass text-finred"></i>
+                    對未來 Onshore USDTWD Swap Rate 走勢看法與情境分析
+                </h2>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-finred-light text-finred border border-finred-border">研究觀點・<span data-k="outlook_date"></span></span>
+            </div>
+
+            <!-- 核心判斷卡片 -->
+            <div class="bg-finred-light/70 border border-finred-border rounded-xl p-4 flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-finred text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-finred mb-0.5">核心基準判斷</div>
+                    <div class="text-sm sm:text-base font-bold text-slateui-text">
+                        <span data-k="outlook_headline"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三大驅動因子 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="border border-slateui-border rounded-lg p-4 bg-slate-50/60">
+                    <div class="text-xs font-bold text-slateui-text mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-finred text-white text-[10px] flex items-center justify-center font-mono">1</span>
+                        Fed 與 CBC 升息節奏差
+                    </div>
+                    <p class="text-xs text-slateui-body leading-relaxed">
+                        美國升息幅度與終點利率明顯高於台灣，政策利差維持寬闊格局，使 Swap Points 維持負值，並支撐 Swap Rate。
+                    </p>
+                </div>
+                <div class="border border-slateui-border rounded-lg p-4 bg-slate-50/60">
+                    <div class="text-xs font-bold text-slateui-text mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] flex items-center justify-center font-mono">2</span>
+                        壽險業外匯避險需求與換匯成本
+                    </div>
+                    <p class="text-xs text-slateui-body leading-relaxed">
+                        壽險業龐大的美元資產避險部位需透過 CS / FX Swap 滾動續作，換匯成本敏感度高，持續牽動 3M–12M 中長天期報價與 Basis。
+                    </p>
+                </div>
+                <div class="border border-slateui-border rounded-lg p-4 bg-slate-50/60">
+                    <div class="text-xs font-bold text-slateui-text mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-slate-500 text-white text-[10px] flex items-center justify-center font-mono">3</span>
+                        境內美元資金季節性緊俏效應
+                    </div>
+                    <p class="text-xs text-slateui-body leading-relaxed">
+                        季底與年底作帳、企業股利匯出及外幣部位調整期間，境內銀行美元融資需求升溫，容易放大短天期 Onshore Swap Rate 的上行彈性。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 三大情境推演表 -->
+            <div class="overflow-x-auto border border-slateui-border rounded-lg">
+                <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                    <thead class="bg-slate-100 text-slateui-body text-xs border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3 font-bold text-slateui-text">情境假設</th>
+                            <th class="px-4 py-3 font-bold">總經與利率條件</th>
+                            <th class="px-4 py-3 font-bold">3M–12M Swap Rate 預估方向</th>
+                            <th class="px-4 py-3 font-bold">關鍵觀察指標</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-xs">
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-bold text-slateui-text whitespace-nowrap">
+                                <span class="inline-block w-2 h-2 rounded-full bg-slate-500 mr-1.5"></span>基準情境
+                            </td>
+                            <td class="px-4 py-3 text-slateui-body">Fed 維持高利率，CBC 升息步調溫和，美台利差變化有限</td>
+                            <td class="px-4 py-3 font-semibold text-slateui-text">高檔區間震盪，Swap Points 維持深幅負值</td>
+                            <td class="px-4 py-3 text-slateui-muted">TAIFX3 與 TAIBOR 利差、季底美元拆款利率</td>
+                        </tr>
+                        <tr class="hover:bg-finred-light/40">
+                            <td class="px-4 py-3 font-bold text-finred whitespace-nowrap">
+                                <span class="inline-block w-2 h-2 rounded-full bg-finred mr-1.5"></span>鷹派美台利差擴大
+                            </td>
+                            <td class="px-4 py-3 text-slateui-body">美國通膨黏著、Fed 立場更偏鷹，境內美元供給偏緊</td>
+                            <td class="px-4 py-3 font-semibold text-finred">偏上行，長天期 Swap Rate 走高；美元供給偏緊時 Basis 上移（負值縮小或轉正）</td>
+                            <td class="px-4 py-3 text-slateui-muted">美國核心通膨、FOMC 點陣圖、壽險避險比例</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-bold text-slateui-body whitespace-nowrap">
+                                <span class="inline-block w-2 h-2 rounded-full bg-slate-400 mr-1.5"></span>美元走弱、流動性寬鬆
+                            </td>
+                            <td class="px-4 py-3 text-slateui-body">全球美元流動性緩解，外資匯入帶動台幣偏升</td>
+                            <td class="px-4 py-3 font-semibold text-slateui-body">小幅回落，Swap Points 負值縮小、Basis 下移</td>
+                            <td class="px-4 py-3 text-slateui-muted">美元指數 (DXY)、USDTWD 現匯與外資流向</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 7. 底部公開資料來源表 -->
+        <section class="bg-white border border-slateui-border rounded-xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <h2 class="text-sm font-bold text-slateui-text uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-database text-finred"></i>
+                    公開資料來源
+                </h2>
+                <span class="text-xs text-slateui-muted">本頁實際使用的來源</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-100 text-slateui-body border-b border-slate-200">
+                        <tr>
+                            <th class="px-3 py-2.5 font-bold">資料項目 / 來源</th>
+                            <th class="px-3 py-2.5 font-bold">更新頻率 / 即時性</th>
+                            <th class="px-3 py-2.5 font-bold">用途與說明</th>
+                            <th class="px-3 py-2.5 font-bold text-right">連結</th>
+                        </tr>
+                    </thead>
+                    <tbody id="refTable" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slateui-border text-xs text-slateui-body leading-relaxed">
+                <strong class="text-slateui-text">資料限制：</strong>Swap Points 取自 Investing.com 的 USD/TWD Forward 買賣中價。該頁未標示日期，也未註明境內或境外市場，僅供參考；正式使用請以 Bloomberg 或交易對手的境內報價貼上重算。
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slateui-border py-4 mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slateui-muted">
+            <span>Onshore USDTWD Swap Rate 與美台利差比較儀表板・基準日 <span data-k="asof"></span></span>
+            <span>本頁面數值僅供金融研究與 CIP 試算參考，不構成投資建議。</span>
+        </div>
+    </footer>
+
+    <script>
+        const PAGE = /*__DATA__*/null;
+        const DEFAULT_SPOT = PAGE.spot;
+        const DEFAULT_DATA = PAGE.rows;
+
+        // 狀態變數
+        let spotRate = DEFAULT_SPOT;
+        let marketData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let chartType = 'line';
+        let showSwapPoints = true;
+        let calcMode = 'pointsToRate';
+        let mainChart = null;
+        let basisChart = null;
+        const BADGE_CLASS = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-finred-light text-finred border border-finred-border';
+
+        // DOM 參考
+        const globalSpotInput = document.getElementById('globalSpotInput');
+        const dataTableBody = document.getElementById('dataTableBody');
+        const calcModeSelect = document.getElementById('calcMode');
+        const btnChartLine = document.getElementById('btnChartLine');
+        const btnChartBar = document.getElementById('btnChartBar');
+        const btnTogglePoints = document.getElementById('btnTogglePoints');
+        const activeSourceBadge = document.getElementById('activeSourceBadge');
+        const quickPasteInput = document.getElementById('quickPasteInput');
+
+        // CIP 核心公式計算 (台幣 ACT/365，美元 ACT/360，1 點 = 0.001 TWD)
+        function computeRowMetrics(row) {
+            const spread = row.usRate - row.twRate;
+            const forwardRate = spotRate * (1 + (row.twRate / 100) * (row.days / 365)) / (1 + (row.usRate / 100) * (row.days / 360));
+            const theoreticalPoints = (forwardRate - spotRate) * 1000;
+            const swapPointsTwd = row.swapPoints * 0.001;
+            // Swap Rate：換匯點年化（ACT/360），即賣出遠期美元的避險成本
+            const impliedSwapRate = -(swapPointsTwd / spotRate) * (360 / row.days) * 100;
+            // 換匯隱含美元利率：以台幣資金經換匯取得美元的成本（CIP）
+            const marketFwd = spotRate + swapPointsTwd;
+            const impliedUsd = (spotRate / marketFwd * (1 + (row.twRate / 100) * (row.days / 365)) - 1) * (360 / row.days) * 100;
+            const basis = impliedUsd - row.usRate;
+            const basisBps = basis * 100;
+            return { spread, forwardRate, theoreticalPoints, swapPointsTwd, impliedSwapRate, impliedUsd, basis, basisBps };
+        }
+
+        // Toast 提示訊息
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            toastMsg.textContent = msg;
+            toastIcon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-red-400';
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        // 更新 KPI 卡片
+        function updateKPIs() {
+            const row3m = marketData.find(d => d.tenor === '3M');
+            const row12m = marketData.find(d => d.tenor === '12M');
+            const m3 = computeRowMetrics(row3m);
+            const m12 = computeRowMetrics(row12m);
+
+            document.getElementById('kpi3mSpread').textContent = `${m3.spread >= 0 ? '+' : ''}${m3.spread.toFixed(3)}%`;
+            document.getElementById('kpi3mSwap').textContent = `${m3.impliedSwapRate >= 0 ? '+' : ''}${m3.impliedSwapRate.toFixed(3)}%`;
+            document.getElementById('kpi12mSpread').textContent = `${m12.spread >= 0 ? '+' : ''}${m12.spread.toFixed(3)}%`;
+
+            const el12mBasis = document.getElementById('kpi12mBasis');
+            el12mBasis.textContent = `${m12.basis >= 0 ? '+' : ''}${m12.basis.toFixed(2)}% (${m12.basisBps >= 0 ? '+' : ''}${Math.round(m12.basisBps)} bps)`;
+            el12mBasis.className = `text-xl font-bold font-mono ${m12.basis > 0 ? 'text-finred' : 'text-slateui-body'}`;
+
+            const badge = document.getElementById('kpiStatusBadge');
+            const icon = document.getElementById('kpiStatusIcon');
+            if (m12.basis > 0.10) {
+                badge.textContent = '換匯美元偏緊';
+                badge.className = 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-finred-light text-finred border border-finred-border';
+                icon.className = 'fa-solid fa-fire text-finred text-xs';
+            } else if (m12.basis >= -0.10) {
+                badge.textContent = '接近利率平價';
+                badge.className = 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-finred-light text-finred border border-finred-border';
+                icon.className = 'fa-solid fa-gauge-high text-finred text-xs';
+            } else {
+                badge.textContent = '換匯美元較拆款便宜';
+                badge.className = 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slateui-body border border-slate-200';
+                icon.className = 'fa-solid fa-droplet text-slateui-muted text-xs';
+            }
+        }
+
+        // 渲染 CIP 試算表格
+        function renderTable() {
+            dataTableBody.innerHTML = '';
+            marketData.forEach((row, idx) => {
+                const { spread, swapPointsTwd, impliedSwapRate, impliedUsd, basis, basisBps } = computeRowMetrics(row);
+                const isPointsEditable = calcMode === 'pointsToRate';
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-finred-light/40 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-medium text-slateui-text whitespace-nowrap">
+                        <span class="inline-block w-10 font-mono font-bold">${row.tenor}</span>
+                        <span class="text-xs text-slateui-soft">(${row.days}D)</span>
+                    </td>
+                    <td class="px-4 py-2.5 text-right w-32">
+                        <input type="number" step="0.001" value="${row.usRate.toFixed(3)}" data-idx="${idx}" data-field="usRate" class="table-input">
+                    </td>
+                    <td class="px-4 py-2.5 text-right w-32">
+                        <input type="number" step="0.001" value="${row.twRate.toFixed(3)}" data-idx="${idx}" data-field="twRate" class="table-input">
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono font-semibold text-slateui-body whitespace-nowrap">
+                        ${spread >= 0 ? '+' : ''}${spread.toFixed(3)}%
+                    </td>
+                    <td class="px-4 py-2.5 text-right w-40">
+                        ${isPointsEditable
+                            ? `<input type="number" step="0.5" value="${row.swapPoints.toFixed(1)}" data-idx="${idx}" data-field="swapPoints" class="table-input">`
+                            : `<div class="font-mono font-semibold text-slateui-text">${row.swapPoints.toFixed(1)} 點</div>`
+                        }
+                        <div class="text-[10px] font-mono text-slateui-soft mt-0.5">${swapPointsTwd.toFixed(3)} TWD</div>
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono font-bold text-finred whitespace-nowrap">
+                        ${impliedSwapRate >= 0 ? '+' : ''}${impliedSwapRate.toFixed(3)}%
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono text-slateui-body whitespace-nowrap">${impliedUsd.toFixed(3)}%</td>
+                    <td class="px-4 py-3 text-right font-mono whitespace-nowrap ${basis > 0 ? 'text-finred' : 'text-slateui-body'}">
+                        <div class="font-bold">${basis >= 0 ? '+' : ''}${basis.toFixed(2)}%</div>
+                        <div class="text-[10px] font-medium opacity-80">${basisBps >= 0 ? '+' : ''}${Math.round(basisBps)} bps</div>
+                    </td>
+                `;
+                dataTableBody.appendChild(tr);
+            });
+
+            dataTableBody.querySelectorAll('input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const idx = parseInt(e.target.dataset.idx, 10);
+                    const field = e.target.dataset.field;
+                    const val = parseFloat(e.target.value);
+                    if (isNaN(val)) return;
+
+                    marketData[idx][field] = val;
+                    if (calcMode === 'rateToPoints' && (field === 'usRate' || field === 'twRate')) {
+                        const r = marketData[idx];
+                        const fwd = spotRate * (1 + (r.twRate / 100) * (r.days / 365)) / (1 + (r.usRate / 100) * (r.days / 360));
+                        r.swapPoints = Number(((fwd - spotRate) * 1000).toFixed(1));
+                    }
+                    refreshAll();
+                });
+            });
+        }
+
+        // 渲染雙互動圖表
+        function renderCharts() {
+            const labels = marketData.map(d => d.tenor);
+            const spreads = marketData.map(d => Number(computeRowMetrics(d).spread.toFixed(3)));
+            const swapRates = marketData.map(d => Number(computeRowMetrics(d).impliedSwapRate.toFixed(3)));
+            const swapPts = marketData.map(d => Number(d.swapPoints.toFixed(1)));
+            const basisData = marketData.map(d => Number(computeRowMetrics(d).basis.toFixed(2)));
+
+            if (mainChart) mainChart.destroy();
+            if (basisChart) basisChart.destroy();
+
+            const datasets = [
+                {
+                    label: '美台利差 (%)',
+                    data: spreads,
+                    borderColor: '#475569',
+                    backgroundColor: chartType === 'bar' ? 'rgba(71, 85, 105, 0.85)' : 'rgba(71, 85, 105, 0.08)',
+                    borderWidth: 2.5,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#FFFFFF',
+                    pointBorderColor: '#475569',
+                    pointBorderWidth: 2,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Implied Swap Rate (%)',
+                    data: swapRates,
+                    borderColor: '#DC2626',
+                    backgroundColor: chartType === 'bar' ? 'rgba(220, 38, 38, 0.88)' : 'rgba(220, 38, 38, 0.08)',
+                    borderWidth: 2.5,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#DC2626',
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 1.5,
+                    yAxisID: 'y'
+                }
+            ];
+
+            if (showSwapPoints) {
+                datasets.push({
+                    label: 'Swap Points (點)',
+                    data: swapPts,
+                    type: 'line',
+                    borderColor: '#94A3B8',
+                    backgroundColor: 'rgba(148, 163, 184, 0.15)',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#94A3B8',
+                    yAxisID: 'y1'
+                });
+            }
+
+            mainChart = new Chart(document.getElementById('mainChart').getContext('2d'), {
+                type: chartType,
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#475569', font: { size: 12, family: 'Inter, Noto Sans TC' }, usePointStyle: true, boxWidth: 8 }
+                        },
+                        tooltip: {
+                            backgroundColor: '#FFFFFF',
+                            titleColor: '#0F172A',
+                            bodyColor: '#475569',
+                            borderColor: '#E2E8F0',
+                            borderWidth: 1,
+                            padding: 10
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#F1F5F9' },
+                            ticks: { color: '#475569', font: { family: 'JetBrains Mono', weight: '600' } }
+                        },
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            title: { display: true, text: '年化利率 (%)', color: '#475569', font: { size: 11, weight: '600' } },
+                            grid: { color: '#E2E8F0' },
+                            ticks: { color: '#475569', callback: v => v.toFixed(1) + '%' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: showSwapPoints,
+                            position: 'right',
+                            title: { display: true, text: 'Swap Points (點)', color: '#94A3B8', font: { size: 11 } },
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#64748B' }
+                        }
+                    }
+                }
+            });
+
+            basisChart = new Chart(document.getElementById('basisChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Basis (%)',
+                        data: basisData,
+                        backgroundColor: basisData.map(v => v > 0 ? 'rgba(220, 38, 38, 0.85)' : 'rgba(100, 116, 139, 0.7)'),
+                        borderColor: basisData.map(v => v > 0 ? '#DC2626' : '#64748B'),
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#FFFFFF',
+                            titleColor: '#0F172A',
+                            bodyColor: '#475569',
+                            borderColor: '#E2E8F0',
+                            borderWidth: 1,
+                            callbacks: { label: ctx => `Basis: ${ctx.parsed.y >= 0 ? '+' : ''}${ctx.parsed.y.toFixed(2)}%` }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#475569', font: { family: 'JetBrains Mono', weight: '600' } }
+                        },
+                        y: {
+                            grid: { color: '#E2E8F0' },
+                            ticks: { color: '#475569', callback: v => v.toFixed(2) + '%' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function refreshAll() {
+            updateKPIs();
+            renderTable();
+            renderCharts();
+        }
+
+        // 事件監聽
+        globalSpotInput.addEventListener('change', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val) && val > 0) {
+                spotRate = val;
+                refreshAll();
+                showToast(`已更新即期匯率 Spot 為 ${spotRate.toFixed(3)}`);
+            }
+        });
+
+        calcModeSelect.addEventListener('change', (e) => {
+            calcMode = e.target.value;
+            if (calcMode === 'rateToPoints') {
+                marketData.forEach(r => {
+                    const fwd = spotRate * (1 + (r.twRate / 100) * (r.days / 365)) / (1 + (r.usRate / 100) * (r.days / 360));
+                    r.swapPoints = Number(((fwd - spotRate) * 1000).toFixed(1));
+                });
+            }
+            refreshAll();
+            showToast(calcMode === 'pointsToRate' ? '已切換：由 Swap Points 反推 Swap Rate' : '已切換：由利率換算 Swap Points');
+        });
+
+        btnChartLine.addEventListener('click', () => {
+            chartType = 'line';
+            btnChartLine.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-finred text-white shadow-sm transition';
+            btnChartBar.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slateui-body hover:text-slateui-text transition';
+            renderCharts();
+        });
+
+        btnChartBar.addEventListener('click', () => {
+            chartType = 'bar';
+            btnChartBar.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-finred text-white shadow-sm transition';
+            btnChartLine.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slateui-body hover:text-slateui-text transition';
+            renderCharts();
+        });
+
+        btnTogglePoints.addEventListener('click', () => {
+            showSwapPoints = !showSwapPoints;
+            btnTogglePoints.classList.toggle('opacity-50', !showSwapPoints);
+            renderCharts();
+        });
+
+        document.getElementById('btnFillSamplePaste').addEventListener('click', () => {
+            quickPasteInput.value = DEFAULT_DATA.map(d => d.swapPoints).join(', ');
+        });
+
+        document.getElementById('btnApplyQuickPaste').addEventListener('click', () => {
+            const raw = quickPasteInput.value.trim();
+            if (!raw) {
+                showToast('請先輸入 1M–12M 共 5 個 Swap Points', true);
+                return;
+            }
+            const parts = raw.split(/[,\s]+/).map(s => parseFloat(s)).filter(n => !isNaN(n));
+            if (parts.length !== 5) {
+                showToast(`格式錯誤：需剛好 5 個數值（目前 ${parts.length} 個）`, true);
+                return;
+            }
+            marketData.forEach((row, i) => { row.swapPoints = parts[i]; });
+            activeSourceBadge.textContent = '自訂貼上報價';
+            activeSourceBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-finred text-white border border-finred-hover';
+            refreshAll();
+            showToast('已套用自訂 1M–12M Swap Points 並重算全部圖表');
+        });
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            spotRate = DEFAULT_SPOT;
+            globalSpotInput.value = DEFAULT_SPOT.toFixed(3);
+            marketData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            activeSourceBadge.textContent = '公開來源資料';
+            activeSourceBadge.className = BADGE_CLASS;
+            refreshAll();
+            showToast('已重設為本期資料');
+        });
+
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+            const headers = ['Tenor', 'Days', 'Spot', 'TAIFX3(%)', 'TAIBOR(%)', 'Spread(%)', 'Swap_Points(pts)', 'Implied_Swap_Rate(%)', 'Implied_USD(%)', 'Basis(%)', 'Basis(bps)'];
+            const rows = marketData.map(r => {
+                const { spread, impliedSwapRate, impliedUsd, basis, basisBps } = computeRowMetrics(r);
+                return [
+                    r.tenor,
+                    r.days,
+                    spotRate.toFixed(3),
+                    r.usRate.toFixed(3),
+                    r.twRate.toFixed(3),
+                    spread.toFixed(3),
+                    r.swapPoints.toFixed(1),
+                    impliedSwapRate.toFixed(3),
+                    impliedUsd.toFixed(3),
+                    basis.toFixed(2),
+                    Math.round(basisBps)
+                ].join(',');
+            });
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `USDTWD_Swap_vs_Spread_${PAGE.asof.replaceAll('/', '-')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV 檔案已成功匯出');
+        });
+
+        // 帶入本期文字、來源與新聞
+        const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const href = u => /^https:\/\//.test(u || '') ? esc(u) : '#';
+        document.querySelectorAll('[data-k]').forEach(el => { el.textContent = PAGE.text[el.dataset.k] ?? ''; });
+        globalSpotInput.value = DEFAULT_SPOT.toFixed(3);
+        document.getElementById('sourceList').innerHTML = PAGE.sources.map(x => `
+            <div class="p-3 rounded-lg border border-slateui-border bg-white">
+                <div class="text-xs font-bold text-slateui-text">${esc(x.item)}</div>
+                <div class="text-[11px] font-mono text-finred mt-0.5">資料日 ${esc(x.date)}</div>
+                <div class="text-[11px] text-slateui-muted mt-1">${esc(x.check)}</div>
+            </div>`).join('');
+        if (PAGE.warnings.length) {
+            const w = document.getElementById('warnBox');
+            w.classList.remove('hidden');
+            w.innerHTML = '<strong>注意：</strong>' + PAGE.warnings.map(esc).join('；');
+        }
+        document.getElementById('newsList').innerHTML = PAGE.news.map((n, i) => `
+            <article class="bg-white border border-slateui-border border-l-4 ${i ? 'border-l-slate-600' : 'border-l-finred'} rounded-xl p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${i ? 'bg-slate-100 text-slateui-body border border-slate-200' : 'bg-finred-light text-finred border border-finred-border'}">${esc(n.market)}</span>
+                        <span class="text-xs font-mono text-slateui-muted">${esc(n.date)}</span>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-bold text-slateui-text mb-2">${esc(n.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slateui-body leading-relaxed">${esc(n.body)}</p>
+                </div>
+                <a href="${href(n.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-finred hover:underline font-semibold">來源：${esc(n.source)}</a>
+            </article>`).join('');
+        document.getElementById('refTable').innerHTML = PAGE.sources.map(x => `
+            <tr class="hover:bg-slate-50">
+                <td class="px-3 py-2.5 font-semibold text-slateui-text">${esc(x.item)}</td>
+                <td class="px-3 py-2.5 text-slateui-body">${esc(x.freq)}</td>
+                <td class="px-3 py-2.5 text-slateui-body">${esc(x.note)}</td>
+                <td class="px-3 py-2.5 text-right"><a href="${href(x.url)}" target="_blank" rel="noopener noreferrer" class="text-finred hover:underline font-semibold whitespace-nowrap">${esc(x.site)}</a></td>
+            </tr>`).join('');
+
+        window.addEventListener('load', refreshAll);
+    </script>
+</body>
+</html>
