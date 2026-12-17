@@ -3,3 +3,5 @@ data/
 __pycache__/
 *.log
 dashboard.html
+00712/tools/out/
+00712/tools/__pycache__/

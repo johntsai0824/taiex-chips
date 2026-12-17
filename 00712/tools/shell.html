@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>復華富時不動產 ETF（00712）盤前估價與套利監控</title>
+<style>:root{color-scheme:light dark;--color-fg:light-dark(#24272a,#f0f0f0);--color-fg-muted:light-dark(#62676c,#a9aeb3);--color-bg:light-dark(#ffffff,#161718);--color-panel:light-dark(#f6f6f7,#212324);--color-border-line:light-dark(#d9dbdd,#3a3d40);--cds-chart-grid:light-dark(#e4e7ea,#2b3338);--cds-chart-axis:light-dark(#8a9299,#7b858d);--font-anthropic-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--font-anthropic-serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--cds-radius:10px}
+body{margin:0;background:var(--color-bg)}main{max-width:1160px;margin:0 auto;padding:28px 20px 60px}[hidden]{display:none!important}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script></head><body><main>
+%%BODY%%<script>
+const DATA=%%DATA%%;
+const dash={colors:['light-dark(#b3202a,#f0666c)','light-dark(#8a9096,#a4aab0)'],_d:{},data:id=>({status:'ok',data:DATA[id]}),onData(fn){fn()},
+draw(n,fn){if(fn)this._d[n]=fn;const f=this._d[n];if(f)document.querySelectorAll('[data-draw="'+n+'"]').forEach(e=>f(e))}};
+addEventListener('resize',()=>dash.draw('chart'));
+</script>
+%%SCRIPT%%</main></body></html>
