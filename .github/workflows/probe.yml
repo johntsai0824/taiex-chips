@@ -14,7 +14,7 @@ jobs:
         run: |
           rm -rf probe; mkdir -p probe
           python3 - <<'PY'
-          import ssl, urllib.request
+          import ssl, urllib.request, urllib.parse
           UA = "taiex-chips-updater/1.0 (+https://github.com/johntsai0824/taiex-chips)"
           import http.cookiejar
           cj = http.cookiejar.CookieJar()
@@ -29,11 +29,13 @@ jobs:
                   b = r.read(); open("probe/" + name, "wb").write(b); msg = f"{name} {r.status} {len(b)} {r.headers.get('content-type')}"
               except Exception as e: msg = f"{name} FAIL {e!r}"
               print(msg); open("probe/status.txt", "a").write(msg + "\n")
-          get("agri_home.html", "https://www.agribank.com.tw/", legacy=True)
-          get("agribank.html", "https://www.agribank.com.tw/Taifx?itemid=1&mid=324", legacy=True, ref="https://www.agribank.com.tw/")
-          for s in ["TWD1M=X","USDTWD1M=X","TWD3M=X","TWDF1M=X"]:
-              get("y_"+s+".json", "https://query1.finance.yahoo.com/v8/finance/chart/"+s+"?range=5d&interval=1d")
-          get("tpefx.html", "https://www.tpefx.com.tw/")
+          get("tpefx_index.html", "https://www.tpefx.com.tw/web/index/index.jsp")
+          import re
+          s = open("probe/tpefx_index.html", encoding="utf-8", errors="ignore").read()
+          links = sorted(set(re.findall(r'href=["\']([^"\']+)', s)))
+          open("probe/tpefx_links.txt", "w").write("\n".join(links))
+          for k, l in enumerate([l for l in links if re.search(r'(?i)taifx|swap|rate|interest|stat|report', l)][:12]):
+              get(f"tp_{k}.html", urllib.parse.urljoin("https://www.tpefx.com.tw/web/index/index.jsp", l))
           PY
       - name: save
         run: |
