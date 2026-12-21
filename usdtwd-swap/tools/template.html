@@ -66,6 +66,9 @@
                 <p class="text-xs text-slateui-muted mt-0.5">涵蓋 1M / 3M / 6M / 9M / 12M・TAIFX3 與 TAIBOR 利差基準・基準日 <span data-k="asof"></span>・更新 <span data-k="updated"></span></p>
             </div>
             <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <a href="https://claude.ai/artifact/5nPVcpAWJTBotqgTKKDBBv" target="_blank" rel="noopener noreferrer" title="開啟按鈕頁：抓最新資料、更新網頁並寄信，約 10–20 分鐘" class="flex-1 md:flex-none px-3 py-1.5 text-xs font-semibold rounded-lg bg-slateui-text hover:bg-slate-700 text-white transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-arrows-rotate"></i> 立即更新
+                </a>
                 <button id="btnReset" class="flex-1 md:flex-none px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slateui-body border border-slate-300 transition flex items-center justify-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-rotate-left text-slateui-muted"></i> 一鍵重設
                 </button>
@@ -154,7 +157,7 @@
                     <h2 class="text-sm font-bold text-slateui-text">本期資料來源與核對</h2>
                     <span id="activeSourceBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-finred-light text-finred border border-finred-border">公開來源資料</span>
                 </div>
-                <span class="text-[11px] text-slateui-muted">每日約 08:00 更新，顯示最近一個營業日的資料</span>
+                <span class="text-[11px] text-slateui-muted">按「立即更新」時重抓，顯示最近一個營業日公布的資料</span>
             </div>
             <div id="sourceList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
             <div id="warnBox" class="hidden text-xs leading-relaxed text-slateui-body bg-amber-50 border border-amber-200 rounded-lg p-3"></div>
@@ -268,16 +271,22 @@
             </div>
         </section>
 
-        <!-- 5. 美國貨幣市場與台灣利率市場新聞 -->
+        <!-- 5. 美國與台灣貨幣市場、債券市場新聞與機構觀點 -->
         <section class="space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <h2 class="text-base font-bold text-slateui-text flex items-center gap-2">
                     <i class="fa-regular fa-newspaper text-finred"></i>
-                    美國貨幣市場與台灣利率市場新聞
+                    美國與台灣貨幣市場、債券市場新聞
                 </h2>
-                <span class="text-xs text-slateui-muted">重點總經與央行利率決策摘要</span>
+                <span class="text-xs text-slateui-muted">來源以路透、彭博與金融機構為主・研判為本頁推論</span>
             </div>
             <div id="newsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div class="bg-white border border-slateui-border rounded-xl p-4 sm:p-5 shadow-sm">
+                <h3 class="text-sm font-bold text-slateui-text flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-building-columns text-finred"></i> 金融機構觀點
+                </h3>
+                <div id="analysisList" class="divide-y divide-slate-100"></div>
+            </div>
         </section>
 
         <!-- 6. 對未來 Onshore USDTWD Swap Rate 走勢看法與情境分析 -->
@@ -826,18 +835,36 @@
             w.classList.remove('hidden');
             w.innerHTML = '<strong>注意：</strong>' + PAGE.warnings.map(esc).join('；');
         }
-        document.getElementById('newsList').innerHTML = PAGE.news.map((n, i) => `
-            <article class="bg-white border border-slateui-border border-l-4 ${i ? 'border-l-slate-600' : 'border-l-finred'} rounded-xl p-5 shadow-sm flex flex-col justify-between gap-3">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${i ? 'bg-slate-100 text-slateui-body border border-slate-200' : 'bg-finred-light text-finred border border-finred-border'}">${esc(n.market)}</span>
-                        <span class="text-xs font-mono text-slateui-muted">${esc(n.date)}</span>
-                    </div>
-                    <h3 class="text-sm sm:text-base font-bold text-slateui-text mb-2">${esc(n.title)}</h3>
-                    <p class="text-xs sm:text-sm text-slateui-body leading-relaxed">${esc(n.body)}</p>
+        const MKTS = ['美國貨幣市場', '美國債券市場', '台灣貨幣市場', '台灣債券市場'];
+        document.getElementById('newsList').innerHTML = MKTS.map((m, i) => {
+            const items = PAGE.news.filter(n => n.market === m);
+            return `
+            <article class="bg-white border border-slateui-border border-l-4 ${i < 2 ? 'border-l-finred' : 'border-l-slate-600'} rounded-xl p-5 shadow-sm">
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded mb-3 ${i < 2 ? 'bg-finred-light text-finred border border-finred-border' : 'bg-slate-100 text-slateui-body border border-slate-200'}">${esc(m)}</span>
+                <div class="space-y-4">${items.length ? items.map(n => `
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <h4 class="text-sm sm:text-base font-bold text-slateui-text">${esc(n.title)}</h4>
+                            <span class="text-xs font-mono text-slateui-muted whitespace-nowrap">${esc(n.date)}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slateui-body leading-relaxed mt-1">${esc(n.body)}</p>
+                        ${n.impact ? `<p class="text-xs text-slateui-text leading-relaxed mt-1.5 pl-2 border-l-2 border-slate-300"><strong>研判：</strong>${esc(n.impact)}</p>` : ''}
+                        <a href="${href(n.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 text-[11px] text-finred hover:underline font-semibold">來源：${esc(n.source)}</a>
+                    </div>`).join('') : '<p class="text-xs text-slateui-muted">本期無新消息</p>'}
                 </div>
-                <a href="${href(n.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-finred hover:underline font-semibold">來源：${esc(n.source)}</a>
-            </article>`).join('');
+            </article>`;
+        }).join('');
+        document.getElementById('analysisList').innerHTML = PAGE.analysis.map(x => `
+            <div class="py-3 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-[9rem_minmax(0,1fr)] gap-1 sm:gap-4">
+                <div>
+                    <div class="text-sm font-bold text-slateui-text">${esc(x.inst)}</div>
+                    <div class="text-[11px] text-slateui-muted">${esc(x.market)}・${esc(x.date)}</div>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm text-slateui-body leading-relaxed">${esc(x.view)}</p>
+                    <a href="${href(x.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-finred hover:underline font-semibold">來源：${esc(x.source)}</a>
+                </div>
+            </div>`).join('');
         document.getElementById('refTable').innerHTML = PAGE.sources.map(x => `
             <tr class="hover:bg-slate-50">
                 <td class="px-3 py-2.5 font-semibold text-slateui-text">${esc(x.item)}</td>

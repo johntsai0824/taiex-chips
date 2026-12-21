@@ -1,6 +1,7 @@
 # USDTWD Swap Rate 與美台利差
 
-- `input.json`：每次抓到的原始數值、新聞與觀點標題。
+- `input.json`：每次抓到的原始數值；`news` 為美國／台灣貨幣市場、債券市場四類新聞（含 impact 研判，句尾加「（推論）」），`analysis` 為金融機構觀點，`outlook` 為觀點標題。
+- 手動更新：按鈕頁 https://claude.ai/artifact/5nPVcpAWJTBotqgTKKDBBv 觸發 Claude 排程任務「USDTWD Swap Rate 手動更新（按鈕觸發）」。
 - `update.py`：核對、計算，輸出 `../index.html`、`../history.csv`、`history.json`，以及 `out/`（Email 主旨與內文）。檢查未通過就不會覆寫網頁。
 - `template.html`：版面與互動試算。
 

@@ -38,6 +38,22 @@ bid, ask = I['points']['bid'], I['points']['ask']
 for name, x in (('TAIFX3', us), ('TAIBOR', tw), ('bid', bid), ('ask', ask)):
     for t in T:
         if not isinstance(x.get(t), (int, float)): err.append(f'{name} 缺 {t}')
+# 新聞與機構觀點
+MKTS = ['美國貨幣市場', '美國債券市場', '台灣貨幣市場', '台灣債券市場']
+NEWS, ANA = I.get('news', []), I.get('analysis', [])
+for i, n in enumerate(NEWS):
+    miss = [k for k in ('market', 'date', 'title', 'body', 'source', 'url') if not str(n.get(k, '')).strip()]
+    if miss: err.append(f'news 第 {i+1} 則缺 {"、".join(miss)}')
+    if n.get('market') not in MKTS: err.append(f'news 第 {i+1} 則 market「{n.get("market")}」不在四個分類內')
+    if not str(n.get('url', '')).startswith('https://'): err.append(f'news 第 {i+1} 則網址不是 https')
+    if n.get('impact') and not n['impact'].rstrip().endswith('（推論）'): err.append(f'news 第 {i+1} 則 impact 句尾要加「（推論）」')
+for m in MKTS:
+    if not any(n.get('market') == m for n in NEWS): err.append(f'news 缺「{m}」')
+for i, x in enumerate(ANA):
+    miss = [k for k in ('inst', 'market', 'date', 'view', 'source', 'url') if not str(x.get(k, '')).strip()]
+    if miss: err.append(f'analysis 第 {i+1} 則缺 {"、".join(miss)}')
+    if not str(x.get('url', '')).startswith('https://'): err.append(f'analysis 第 {i+1} 則網址不是 https')
+if not 2 <= len(ANA) <= 6: err.append('analysis 應有 2–6 則機構觀點')
 if err: sys.exit('檢查未通過：\n- ' + '\n- '.join(err))
 if abs(S / I['spot']['yahoo'] - 1) > 0.01: err.append(f'即期 {S} 與 Yahoo {I["spot"]["yahoo"]} 相差逾 1%')
 for t in ('1M', '3M', '6M'):
@@ -86,7 +102,7 @@ SRC = [
  dict(item='Swap Points', date=pt_txt, check='買賣中價；來源未標示日期與境內外別', freq='盤中更新', note='Investing.com USD/TWD Forward，1 點＝0.001 TWD。', site='Investing.com', url='https://www.investing.com/currencies/usd-twd-forward-rates')]
 P = dict(asof=sl(asof), spot=S, rows=[dict(tenor=t, days=DAYS[t], usRate=us[t], twRate=tw[t], swapPoints=pts[t]) for t in T],
  text=dict(asof=sl(asof), updated=f'{fetched:%Y/%m/%d %H:%M}', spot_date=sl(I['spot']['date']), outlook_date=I['outlook']['date'], outlook_headline=I['outlook']['headline']),
- sources=SRC, warnings=warn, news=I['news'])
+ sources=SRC, warnings=warn, news=NEWS, analysis=ANA)
 blob = json.dumps(P, ensure_ascii=False).replace('<', '\\u003c')
 page = (H / 'template.html').read_text(encoding='utf-8'); assert page.count('/*__DATA__*/null') == 1
 (ROOT / 'index.html').write_text(page.replace('/*__DATA__*/null', blob), encoding='utf-8')
@@ -100,15 +116,21 @@ rows = ''.join(f'<tr><td style="{c};text-align:left"><b>{t}</b></td><td style="{
 th = ''.join(f'<th style="{c};background:#F1F5F9;font-size:12px">{x}</th>' for x in ('天期', 'TAIFX3 %', 'TAIBOR %', '利差 %', 'Swap Points', 'Swap Rate %', '日變動 bp', '隱含美元 %', 'Basis bp'))
 lead = f'3M Swap Rate {R["3M"]["swap"]:.2f}%（美台利差 {R["3M"]["spread"]:.2f}%），12M {R["12M"]["swap"]:.2f}%（利差 {R["12M"]["spread"]:.2f}%），即期 {S:.3f}。'
 W = ''.join(f'<li>{e(x)}</li>' for x in warn)
-N = ''.join(f'<li><b>{e(n["date"])} {e(n["title"])}</b><br>{e(n["body"])} <a href="{e(n["url"])}">{e(n["source"])}</a></li>' for n in I['news'])
+def nli(n):
+    imp = f'<br><span style="color:#334155">研判：{e(n["impact"])}</span>' if n.get('impact') else ''
+    return f'<li style="margin-bottom:6px"><b>{e(n["date"])} {e(n["title"])}</b><br>{e(n["body"])}{imp} <a href="{e(n["url"])}">{e(n["source"])}</a></li>'
+N = ''.join(f'<p style="font-size:13px;margin:10px 0 2px;color:#DC2626"><b>{m}</b></p><ul style="font-size:13px;line-height:1.6;margin-top:0">' + ''.join(nli(n) for n in NEWS if n['market'] == m) + '</ul>' for m in MKTS)
+A = ''.join(f'<li style="margin-bottom:6px"><b>{e(x["inst"])}</b>（{e(x["market"])}，{e(x["date"])}）：{e(x["view"])} <a href="{e(x["url"])}">{e(x["source"])}</a></li>' for x in ANA)
 (OUT / 'email.html').write_text(f'''<div style="font-family:'Microsoft JhengHei',Arial,sans-serif;color:#0F172A;max-width:760px">
 <h2 style="font-size:18px;border-left:5px solid #DC2626;padding-left:10px">USDTWD Swap Rate 與美台利差｜資料日 {sl(asof)}</h2>
 <p style="font-size:14px">{e(lead)}</p>
 <table style="border-collapse:collapse;width:100%"><tr>{th}</tr>{rows}</table>
 <p style="font-size:12px;color:#64748B">Basis＝換匯隱含美元利率 − TAIFX3；正值表示經換匯取得美元較拆款貴。日變動為較前一資料日{f"（{sl(prev_key)}）" if prev_key else "（首次紀錄，尚無前值）"}。Swap Points 為 Investing.com 買賣中價，來源未標示日期與境內外別，僅供參考。</p>
 {f'<p style="font-size:13px"><b>注意</b></p><ul style="font-size:13px">{W}</ul>' if W else ''}
-<p style="font-size:13px"><b>市場新聞</b></p><ul style="font-size:13px;line-height:1.6">{N}</ul>
-<p style="font-size:14px"><a href="{URL}">開啟互動網頁</a></p></div>''', encoding='utf-8')
+<p style="font-size:15px;margin-top:18px"><b>美國與台灣貨幣市場、債券市場新聞</b></p>{N}
+<p style="font-size:15px;margin-top:18px"><b>金融機構觀點</b></p><ul style="font-size:13px;line-height:1.6">{A}</ul>
+<p style="font-size:12px;color:#64748B">研判為本報告推論，非原始來源觀點。</p>
+<p style="font-size:14px"><a href="{URL}">開啟互動網頁</a>　·　<a href="https://claude.ai/artifact/5nPVcpAWJTBotqgTKKDBBv">立即更新（按鈕頁）</a></p></div>''', encoding='utf-8')
 (OUT / 'subject.txt').write_text(f'USDTWD Swap Rate 日報 {sl(asof)}：3M {R["3M"]["swap"]:.2f}%、12M {R["12M"]["swap"]:.2f}%', encoding='utf-8')
 print(lead)
 for t in T: print(t, f'利差 {R[t]["spread"]:.3f} swap {R[t]["swap"]:.3f} 隱含美元 {R[t]["imp"]:.3f} basis {R[t]["basis"]:+.0f}bp 日變動 {chg(t,"swap")}bp')

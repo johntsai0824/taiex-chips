@@ -1,22 +1,154 @@
 {
-  "fetched_at": "2026-12-17 17:33",
-  "spot": {"date": "2026-12-17", "cbc": 33.120, "yahoo": 33.086},
-  "taifx3": {"date": "2026-12-17",
-    "agribank": {"1M": 4.41, "3M": 5.16, "6M": 5.14, "9M": 5.12, "12M": 5.09},
-    "chb": {"1M": 4.41, "3M": 5.16, "6M": 5.14}},
-  "taibor": {"date": "2026-12-17", "source": "銀行公會官方 CSV",
-    "rates": {"1M": 1.60400, "3M": 1.68378, "6M": 1.71400, "9M": 1.78433, "12M": 1.89211}},
-  "points": {"time_et": "5:31:08",
-    "bid": {"1M": -0.0810, "3M": -0.2400, "6M": -0.4920, "9M": -0.7400, "12M": -0.9830},
-    "ask": {"1M": -0.0710, "3M": -0.2300, "6M": -0.4720, "9M": -0.7200, "12M": -0.9630}},
-  "confirmed_jumps": "",
-  "news": [
-    {"market": "美國貨幣市場", "date": "2026/12/09", "title": "Fed 升息 1 碼至 4.00%–4.25%，2027 年底利率中位數上調至 4.6%",
-     "body": "FOMC 以 12 比 0 通過今年第二次升息。2027 年底利率預測中位數由 9 月的 4.1% 上調至 4.6%，美元短率與融資成本同步墊高。",
-     "source": "Advisor Perspectives", "url": "https://www.advisorperspectives.com/dshort/updates/2026/12/09/feds-interest-rate-decision-december-9-2026"},
-    {"market": "台灣利率市場", "date": "2026/12/17", "title": "央行升息半碼，重貼現率升至 2.125%，12/18 起實施",
-     "body": "央行理監事會終結利率連 10 凍，並放寬部分房市管制，今、明年 CPI 年增率預測為 2.07%、2.02%。新台幣當日收 33.12 元、貶 2.2 分。12/17 的 TAIBOR 定盤在決議公布前產生，尚未反映升息。",
-     "source": "中央社", "url": "https://www.cna.com.tw/news/afe/202612170233.aspx"}
-  ],
-  "outlook": {"date": "2026/12/17", "headline": "短期高檔震盪，美台利差維持寬闊，Swap Rate 下行空間有限"}
+ "fetched_at": "2026-12-17 17:33",
+ "spot": {
+  "date": "2026-12-17",
+  "cbc": 33.12,
+  "yahoo": 33.086
+ },
+ "taifx3": {
+  "date": "2026-12-17",
+  "agribank": {
+   "1M": 4.41,
+   "3M": 5.16,
+   "6M": 5.14,
+   "9M": 5.12,
+   "12M": 5.09
+  },
+  "chb": {
+   "1M": 4.41,
+   "3M": 5.16,
+   "6M": 5.14
+  }
+ },
+ "taibor": {
+  "date": "2026-12-17",
+  "source": "銀行公會官方 CSV",
+  "rates": {
+   "1M": 1.604,
+   "3M": 1.68378,
+   "6M": 1.714,
+   "9M": 1.78433,
+   "12M": 1.89211
+  }
+ },
+ "points": {
+  "time_et": "5:31:08",
+  "bid": {
+   "1M": -0.081,
+   "3M": -0.24,
+   "6M": -0.492,
+   "9M": -0.74,
+   "12M": -0.983
+  },
+  "ask": {
+   "1M": -0.071,
+   "3M": -0.23,
+   "6M": -0.472,
+   "9M": -0.72,
+   "12M": -0.963
+  }
+ },
+ "confirmed_jumps": "",
+ "news": [
+  {
+   "market": "美國貨幣市場",
+   "date": "2026/12/18",
+   "title": "年底資金壓力料屬溫和，跨年附買回利率約 4.34%",
+   "body": "路透報導，SOFR 近期一度高於有效聯邦資金利率，12/31–1/2 跨年附買回定價約 4.34%，高於 Fed 目標區間上緣 9 個基點。分析師認為壓力多屬季節性；11 月底至 12 月初三個交易日，Fed 常設附買回（SRP）借用近 990 億美元。明年初債務上限可能再帶來短率波動。",
+   "impact": "跨年前美元短率偏高，1M 境內美元資金成本易被墊高，短天期 Swap Points 負值可能加深（推論）",
+   "source": "路透（Investing.com 轉載）",
+   "url": "https://www.investing.com/news/economy-news/us-funding-markets-face-modest-yearend-stress-but-debt-ceiling-risks-loom-5094742"
+  },
+  {
+   "market": "美國債券市場",
+   "date": "2026/12/18",
+   "title": "美債殖利率連三升，10 年期逼近 5%",
+   "body": "路透報導，12/18 美國 10 年期公債殖利率小升至約 4.98%，2 年與 10 年利差收窄至約 16 個基點；當週 10 年期累計上升約 10 個基點。市場評估 Fed 明年升息路徑，焦點轉向 12/23 公布的 PCE 物價，耶誕前交投將轉淡。",
+   "impact": "美債殖利率高檔使美元中長天期資金成本居高，對 9M–12M Swap Rate 形成支撐（推論）",
+   "source": "路透（Business Recorder 轉載）",
+   "url": "https://www.brecorder.com/news/40454553/us-yields-edge-up-as-traders-weigh-fed-hike-path-before-holiday-lull"
+  },
+  {
+   "market": "台灣貨幣市場",
+   "date": "2026/12/17",
+   "title": "央行一致決議升息半碼，總裁稱仍偏向緊縮",
+   "body": "路透報導，央行理監事會一致通過將重貼現率調升 12.5 個基點至 2.125%，為近 20 年高點；路透調查 28 位經濟學家中有 18 位預期升息。楊金龍形容此舉為預防性，並表示貨幣政策仍偏向緊縮。",
+   "impact": "台幣政策利率上移會帶動 TAIBOR 走高，美台利差略收窄，Swap Points 負值有縮小空間（推論）",
+   "source": "路透（KFGO 轉載）",
+   "url": "https://kfgo.com/2026/12/17/taiwan-hikes-benchmark-interest-rate-to-curb-inflation-for-first-time-in-three-years/"
+  },
+  {
+   "market": "台灣貨幣市場",
+   "date": "2026/12/18",
+   "title": "升息首日隔夜拆款利率升至 0.939%，18 年新高",
+   "body": "升息生效當天，金融業隔夜拆款利率較前一日上升 0.126 個百分點至 0.939%，央行定存單利率同步調高。市場預期年底資金需求升溫，隔拆利率可能向 1% 靠攏。",
+   "impact": "12/17 的 TAIBOR 定盤尚未反映升息，下次更新若 TAIBOR 跳升，各天期利差將收窄（推論）",
+   "source": "經濟日報（引用央行統計）",
+   "url": "https://money.udn.com/money/story/5613/9952103"
+  },
+  {
+   "market": "台灣債券市場",
+   "date": "2026/12/18",
+   "title": "10 年期公債殖利率約 1.93%，維持 2008 年來高檔",
+   "body": "富邦證券報價顯示，12/18 指標 10 年券 A15109 殖利率為 1.9304%。12/7 標售的 10 年期公債最高得標利率為 1.899%，今年標售利率累計上升 57.9 個基點，為 2022 年以來最大年度升幅。",
+   "impact": "台債殖利率走高但仍遠低於美債，長天期美台利差維持約 3 個百分點，Swap Rate 難大幅下行（推論）",
+   "source": "富邦證券",
+   "url": "https://warrants.fbs.com.tw/j/bonds_index.jsp"
+  },
+  {
+   "market": "台灣債券市場",
+   "date": "2026/12/07",
+   "title": "10 年期公債標售利率回落至 1.899%，籌碼縮減支撐需求",
+   "body": "工商時報報導，央行代財政部標售 10 年期公債，最高得標利率 1.899%、加權平均 1.859%，較上期回落；近四期發行額降至 250 億元，投標以銀行與保險業為主。",
+   "impact": "壽險業增持台債反映資產配置調整，美元避險需求變化將影響換匯市場供需（推論）",
+   "source": "工商時報",
+   "url": "https://www.ctee.com.tw/news/20261207701870-430301"
+  }
+ ],
+ "outlook": {
+  "date": "2026/12/17",
+  "headline": "短期高檔震盪，美台利差維持寬闊，Swap Rate 下行空間有限"
+ },
+ "analysis": [
+  {
+   "inst": "Goldman Sachs",
+   "market": "美國債券市場",
+   "date": "2026/11",
+   "view": "預估美國 10 年期公債殖利率到 2027 年底回落至 4.6%（報告發布時約 5.13%），認為市場對主要央行緊縮路徑定價過度，高起始殖利率可支撐明年報酬。",
+   "source": "Zero Hedge 摘要",
+   "url": "https://www.zerohedge.com/markets/goldman-sees-10y-yields-sliding-50bps-46-2027-bonds-finally-get-their-hedge-back"
+  },
+  {
+   "inst": "J.P. Morgan 私人銀行",
+   "market": "美國債券市場",
+   "date": "2026/11",
+   "view": "基本情境為 2027 年全球殖利率橫向整理，美國 10 年期年底目標 5%；10 年期觸及 5.30% 時已轉為看好拉長存續期間。",
+   "source": "J.P. Morgan《The November View》",
+   "url": "https://privatebank.jpmorgan.com/content/dam/jpm-pb-aem/global/en/documents/the-november-view.pdf"
+  },
+  {
+   "inst": "Curvature Securities、SMBC",
+   "market": "美國貨幣市場",
+   "date": "2026/12/18",
+   "view": "Curvature 預估跨年附買回利率會由約 4.34% 回落至 4.25% 附近；SMBC 估 Fed 常設附買回使用量可能約 500 億美元，可限制短率上衝。",
+   "source": "路透（Yahoo Finance 轉載）",
+   "url": "https://finance.yahoo.com/economy/policy/articles/us-funding-markets-face-modest-110305612.html"
+  },
+  {
+   "inst": "摩根士丹利",
+   "market": "台灣貨幣市場",
+   "date": "2026/12/10",
+   "view": "預估台灣央行 2026 年 12 月與 2027 年 6 月各升息半碼，政策利率升至 2.25% 後維持到 2028 年底；2027 年 GDP 成長預估 8.7%。",
+   "source": "經濟日報",
+   "url": "https://money.udn.com/money/story/5613/9935370"
+  },
+  {
+   "inst": "星展銀行",
+   "market": "台灣貨幣市場",
+   "date": "2026/12/12",
+   "view": "預估央行升息半碼後，2027 年政策利率維持 2.125%；2027 年 CPI 年增率約 2.1%，升息也可為新台幣提供支撐。",
+   "source": "財訊快報",
+   "url": "https://tw.stock.yahoo.com/news/%E6%98%9F%E5%B1%95%E9%8A%80%E8%A1%8C%E4%BC%B0%E5%8F%B0%E7%81%A3%E6%98%8E%E5%B9%B4gdp%E6%94%BE%E7%B7%A9%E8%87%B36-6-%E6%94%BF%E7%AD%96%E5%88%A9%E7%8E%87%E7%82%BA2-125-061721488.html"
+  }
+ ]
 }

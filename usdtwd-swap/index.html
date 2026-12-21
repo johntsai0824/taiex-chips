@@ -66,6 +66,9 @@
                 <p class="text-xs text-slateui-muted mt-0.5">涵蓋 1M / 3M / 6M / 9M / 12M・TAIFX3 與 TAIBOR 利差基準・基準日 <span data-k="asof"></span>・更新 <span data-k="updated"></span></p>
             </div>
             <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <a href="https://claude.ai/artifact/5nPVcpAWJTBotqgTKKDBBv" target="_blank" rel="noopener noreferrer" title="開啟按鈕頁：抓最新資料、更新網頁並寄信，約 10–20 分鐘" class="flex-1 md:flex-none px-3 py-1.5 text-xs font-semibold rounded-lg bg-slateui-text hover:bg-slate-700 text-white transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-arrows-rotate"></i> 立即更新
+                </a>
                 <button id="btnReset" class="flex-1 md:flex-none px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slateui-body border border-slate-300 transition flex items-center justify-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-rotate-left text-slateui-muted"></i> 一鍵重設
                 </button>
@@ -154,7 +157,7 @@
                     <h2 class="text-sm font-bold text-slateui-text">本期資料來源與核對</h2>
                     <span id="activeSourceBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-finred-light text-finred border border-finred-border">公開來源資料</span>
                 </div>
-                <span class="text-[11px] text-slateui-muted">每日約 08:00 更新，顯示最近一個營業日的資料</span>
+                <span class="text-[11px] text-slateui-muted">按「立即更新」時重抓，顯示最近一個營業日公布的資料</span>
             </div>
             <div id="sourceList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
             <div id="warnBox" class="hidden text-xs leading-relaxed text-slateui-body bg-amber-50 border border-amber-200 rounded-lg p-3"></div>
@@ -268,16 +271,22 @@
             </div>
         </section>
 
-        <!-- 5. 美國貨幣市場與台灣利率市場新聞 -->
+        <!-- 5. 美國與台灣貨幣市場、債券市場新聞與機構觀點 -->
         <section class="space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <h2 class="text-base font-bold text-slateui-text flex items-center gap-2">
                     <i class="fa-regular fa-newspaper text-finred"></i>
-                    美國貨幣市場與台灣利率市場新聞
+                    美國與台灣貨幣市場、債券市場新聞
                 </h2>
-                <span class="text-xs text-slateui-muted">重點總經與央行利率決策摘要</span>
+                <span class="text-xs text-slateui-muted">來源以路透、彭博與金融機構為主・研判為本頁推論</span>
             </div>
             <div id="newsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div class="bg-white border border-slateui-border rounded-xl p-4 sm:p-5 shadow-sm">
+                <h3 class="text-sm font-bold text-slateui-text flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-building-columns text-finred"></i> 金融機構觀點
+                </h3>
+                <div id="analysisList" class="divide-y divide-slate-100"></div>
+            </div>
         </section>
 
         <!-- 6. 對未來 Onshore USDTWD Swap Rate 走勢看法與情境分析 -->
@@ -414,7 +423,7 @@
     </footer>
 
     <script>
-        const PAGE = {"asof": "2026/12/17", "spot": 33.12, "rows": [{"tenor": "1M", "days": 30, "usRate": 4.41, "twRate": 1.604, "swapPoints": -76.0}, {"tenor": "3M", "days": 90, "usRate": 5.16, "twRate": 1.68378, "swapPoints": -235.0}, {"tenor": "6M", "days": 180, "usRate": 5.14, "twRate": 1.714, "swapPoints": -482.0}, {"tenor": "9M", "days": 270, "usRate": 5.12, "twRate": 1.78433, "swapPoints": -730.0}, {"tenor": "12M", "days": 365, "usRate": 5.09, "twRate": 1.89211, "swapPoints": -973.0}], "text": {"asof": "2026/12/17", "updated": "2026/12/17 17:33", "spot_date": "2026/12/17", "outlook_date": "2026/12/17", "outlook_headline": "短期高檔震盪，美台利差維持寬闊，Swap Rate 下行空間有限"}, "sources": [{"item": "即期匯率 USD/TWD", "date": "2026/12/17", "check": "與 Yahoo 報價 33.086 相差在 1% 內", "freq": "每營業日 16:00–17:00", "note": "央行公布之銀行間收盤匯率，原始來源為台北外匯經紀公司。", "site": "中央銀行", "url": "https://www.cbc.gov.tw/tw/lp-645-1.html"}, {"item": "TAIFX3 美元拆款利率", "date": "2026/12/17", "check": "1M–6M 與彰化銀行公布值一致；9M、12M 為單一來源", "freq": "每營業日 09:30", "note": "台北外匯經紀公司 09:00 盤次 offer rate，由農業金庫轉載。", "site": "全國農業金庫", "url": "https://www.agribank.com.tw/Taifx?itemid=1&mid=324"}, {"item": "TAIBOR 定盤利率", "date": "2026/12/17", "check": "取自銀行公會官方 CSV", "freq": "每營業日 11:30", "note": "銀行公會金融業拆款中心定盤，ACT/365。", "site": "銀行公會", "url": "https://www.ba.org.tw/taiborDaily/index"}, {"item": "Swap Points", "date": "2026/12/16 18:31（推定）", "check": "買賣中價；來源未標示日期與境內外別", "freq": "盤中更新", "note": "Investing.com USD/TWD Forward，1 點＝0.001 TWD。", "site": "Investing.com", "url": "https://www.investing.com/currencies/usd-twd-forward-rates"}], "warnings": ["Swap Points 報價推定為 2026-12-16，與 TAIFX3 的 2026-12-17 不同日"], "news": [{"market": "美國貨幣市場", "date": "2026/12/09", "title": "Fed 升息 1 碼至 4.00%–4.25%，2027 年底利率中位數上調至 4.6%", "body": "FOMC 以 12 比 0 通過今年第二次升息。2027 年底利率預測中位數由 9 月的 4.1% 上調至 4.6%，美元短率與融資成本同步墊高。", "source": "Advisor Perspectives", "url": "https://www.advisorperspectives.com/dshort/updates/2026/12/09/feds-interest-rate-decision-december-9-2026"}, {"market": "台灣利率市場", "date": "2026/12/17", "title": "央行升息半碼，重貼現率升至 2.125%，12/18 起實施", "body": "央行理監事會終結利率連 10 凍，並放寬部分房市管制，今、明年 CPI 年增率預測為 2.07%、2.02%。新台幣當日收 33.12 元、貶 2.2 分。12/17 的 TAIBOR 定盤在決議公布前產生，尚未反映升息。", "source": "中央社", "url": "https://www.cna.com.tw/news/afe/202612170233.aspx"}]};
+        const PAGE = {"asof": "2026/12/17", "spot": 33.12, "rows": [{"tenor": "1M", "days": 30, "usRate": 4.41, "twRate": 1.604, "swapPoints": -76.0}, {"tenor": "3M", "days": 90, "usRate": 5.16, "twRate": 1.68378, "swapPoints": -235.0}, {"tenor": "6M", "days": 180, "usRate": 5.14, "twRate": 1.714, "swapPoints": -482.0}, {"tenor": "9M", "days": 270, "usRate": 5.12, "twRate": 1.78433, "swapPoints": -730.0}, {"tenor": "12M", "days": 365, "usRate": 5.09, "twRate": 1.89211, "swapPoints": -973.0}], "text": {"asof": "2026/12/17", "updated": "2026/12/17 17:33", "spot_date": "2026/12/17", "outlook_date": "2026/12/17", "outlook_headline": "短期高檔震盪，美台利差維持寬闊，Swap Rate 下行空間有限"}, "sources": [{"item": "即期匯率 USD/TWD", "date": "2026/12/17", "check": "與 Yahoo 報價 33.086 相差在 1% 內", "freq": "每營業日 16:00–17:00", "note": "央行公布之銀行間收盤匯率，原始來源為台北外匯經紀公司。", "site": "中央銀行", "url": "https://www.cbc.gov.tw/tw/lp-645-1.html"}, {"item": "TAIFX3 美元拆款利率", "date": "2026/12/17", "check": "1M–6M 與彰化銀行公布值一致；9M、12M 為單一來源", "freq": "每營業日 09:30", "note": "台北外匯經紀公司 09:00 盤次 offer rate，由農業金庫轉載。", "site": "全國農業金庫", "url": "https://www.agribank.com.tw/Taifx?itemid=1&mid=324"}, {"item": "TAIBOR 定盤利率", "date": "2026/12/17", "check": "取自銀行公會官方 CSV", "freq": "每營業日 11:30", "note": "銀行公會金融業拆款中心定盤，ACT/365。", "site": "銀行公會", "url": "https://www.ba.org.tw/taiborDaily/index"}, {"item": "Swap Points", "date": "2026/12/16 18:31（推定）", "check": "買賣中價；來源未標示日期與境內外別", "freq": "盤中更新", "note": "Investing.com USD/TWD Forward，1 點＝0.001 TWD。", "site": "Investing.com", "url": "https://www.investing.com/currencies/usd-twd-forward-rates"}], "warnings": ["Swap Points 報價推定為 2026-12-16，與 TAIFX3 的 2026-12-17 不同日"], "news": [{"market": "美國貨幣市場", "date": "2026/12/18", "title": "年底資金壓力料屬溫和，跨年附買回利率約 4.34%", "body": "路透報導，SOFR 近期一度高於有效聯邦資金利率，12/31–1/2 跨年附買回定價約 4.34%，高於 Fed 目標區間上緣 9 個基點。分析師認為壓力多屬季節性；11 月底至 12 月初三個交易日，Fed 常設附買回（SRP）借用近 990 億美元。明年初債務上限可能再帶來短率波動。", "impact": "跨年前美元短率偏高，1M 境內美元資金成本易被墊高，短天期 Swap Points 負值可能加深（推論）", "source": "路透（Investing.com 轉載）", "url": "https://www.investing.com/news/economy-news/us-funding-markets-face-modest-yearend-stress-but-debt-ceiling-risks-loom-5094742"}, {"market": "美國債券市場", "date": "2026/12/18", "title": "美債殖利率連三升，10 年期逼近 5%", "body": "路透報導，12/18 美國 10 年期公債殖利率小升至約 4.98%，2 年與 10 年利差收窄至約 16 個基點；當週 10 年期累計上升約 10 個基點。市場評估 Fed 明年升息路徑，焦點轉向 12/23 公布的 PCE 物價，耶誕前交投將轉淡。", "impact": "美債殖利率高檔使美元中長天期資金成本居高，對 9M–12M Swap Rate 形成支撐（推論）", "source": "路透（Business Recorder 轉載）", "url": "https://www.brecorder.com/news/40454553/us-yields-edge-up-as-traders-weigh-fed-hike-path-before-holiday-lull"}, {"market": "台灣貨幣市場", "date": "2026/12/17", "title": "央行一致決議升息半碼，總裁稱仍偏向緊縮", "body": "路透報導，央行理監事會一致通過將重貼現率調升 12.5 個基點至 2.125%，為近 20 年高點；路透調查 28 位經濟學家中有 18 位預期升息。楊金龍形容此舉為預防性，並表示貨幣政策仍偏向緊縮。", "impact": "台幣政策利率上移會帶動 TAIBOR 走高，美台利差略收窄，Swap Points 負值有縮小空間（推論）", "source": "路透（KFGO 轉載）", "url": "https://kfgo.com/2026/12/17/taiwan-hikes-benchmark-interest-rate-to-curb-inflation-for-first-time-in-three-years/"}, {"market": "台灣貨幣市場", "date": "2026/12/18", "title": "升息首日隔夜拆款利率升至 0.939%，18 年新高", "body": "升息生效當天，金融業隔夜拆款利率較前一日上升 0.126 個百分點至 0.939%，央行定存單利率同步調高。市場預期年底資金需求升溫，隔拆利率可能向 1% 靠攏。", "impact": "12/17 的 TAIBOR 定盤尚未反映升息，下次更新若 TAIBOR 跳升，各天期利差將收窄（推論）", "source": "經濟日報（引用央行統計）", "url": "https://money.udn.com/money/story/5613/9952103"}, {"market": "台灣債券市場", "date": "2026/12/18", "title": "10 年期公債殖利率約 1.93%，維持 2008 年來高檔", "body": "富邦證券報價顯示，12/18 指標 10 年券 A15109 殖利率為 1.9304%。12/7 標售的 10 年期公債最高得標利率為 1.899%，今年標售利率累計上升 57.9 個基點，為 2022 年以來最大年度升幅。", "impact": "台債殖利率走高但仍遠低於美債，長天期美台利差維持約 3 個百分點，Swap Rate 難大幅下行（推論）", "source": "富邦證券", "url": "https://warrants.fbs.com.tw/j/bonds_index.jsp"}, {"market": "台灣債券市場", "date": "2026/12/07", "title": "10 年期公債標售利率回落至 1.899%，籌碼縮減支撐需求", "body": "工商時報報導，央行代財政部標售 10 年期公債，最高得標利率 1.899%、加權平均 1.859%，較上期回落；近四期發行額降至 250 億元，投標以銀行與保險業為主。", "impact": "壽險業增持台債反映資產配置調整，美元避險需求變化將影響換匯市場供需（推論）", "source": "工商時報", "url": "https://www.ctee.com.tw/news/20261207701870-430301"}], "analysis": [{"inst": "Goldman Sachs", "market": "美國債券市場", "date": "2026/11", "view": "預估美國 10 年期公債殖利率到 2027 年底回落至 4.6%（報告發布時約 5.13%），認為市場對主要央行緊縮路徑定價過度，高起始殖利率可支撐明年報酬。", "source": "Zero Hedge 摘要", "url": "https://www.zerohedge.com/markets/goldman-sees-10y-yields-sliding-50bps-46-2027-bonds-finally-get-their-hedge-back"}, {"inst": "J.P. Morgan 私人銀行", "market": "美國債券市場", "date": "2026/11", "view": "基本情境為 2027 年全球殖利率橫向整理，美國 10 年期年底目標 5%；10 年期觸及 5.30% 時已轉為看好拉長存續期間。", "source": "J.P. Morgan《The November View》", "url": "https://privatebank.jpmorgan.com/content/dam/jpm-pb-aem/global/en/documents/the-november-view.pdf"}, {"inst": "Curvature Securities、SMBC", "market": "美國貨幣市場", "date": "2026/12/18", "view": "Curvature 預估跨年附買回利率會由約 4.34% 回落至 4.25% 附近；SMBC 估 Fed 常設附買回使用量可能約 500 億美元，可限制短率上衝。", "source": "路透（Yahoo Finance 轉載）", "url": "https://finance.yahoo.com/economy/policy/articles/us-funding-markets-face-modest-110305612.html"}, {"inst": "摩根士丹利", "market": "台灣貨幣市場", "date": "2026/12/10", "view": "預估台灣央行 2026 年 12 月與 2027 年 6 月各升息半碼，政策利率升至 2.25% 後維持到 2028 年底；2027 年 GDP 成長預估 8.7%。", "source": "經濟日報", "url": "https://money.udn.com/money/story/5613/9935370"}, {"inst": "星展銀行", "market": "台灣貨幣市場", "date": "2026/12/12", "view": "預估央行升息半碼後，2027 年政策利率維持 2.125%；2027 年 CPI 年增率約 2.1%，升息也可為新台幣提供支撐。", "source": "財訊快報", "url": "https://tw.stock.yahoo.com/news/%E6%98%9F%E5%B1%95%E9%8A%80%E8%A1%8C%E4%BC%B0%E5%8F%B0%E7%81%A3%E6%98%8E%E5%B9%B4gdp%E6%94%BE%E7%B7%A9%E8%87%B36-6-%E6%94%BF%E7%AD%96%E5%88%A9%E7%8E%87%E7%82%BA2-125-061721488.html"}]};
         const DEFAULT_SPOT = PAGE.spot;
         const DEFAULT_DATA = PAGE.rows;
 
@@ -826,18 +835,36 @@
             w.classList.remove('hidden');
             w.innerHTML = '<strong>注意：</strong>' + PAGE.warnings.map(esc).join('；');
         }
-        document.getElementById('newsList').innerHTML = PAGE.news.map((n, i) => `
-            <article class="bg-white border border-slateui-border border-l-4 ${i ? 'border-l-slate-600' : 'border-l-finred'} rounded-xl p-5 shadow-sm flex flex-col justify-between gap-3">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${i ? 'bg-slate-100 text-slateui-body border border-slate-200' : 'bg-finred-light text-finred border border-finred-border'}">${esc(n.market)}</span>
-                        <span class="text-xs font-mono text-slateui-muted">${esc(n.date)}</span>
-                    </div>
-                    <h3 class="text-sm sm:text-base font-bold text-slateui-text mb-2">${esc(n.title)}</h3>
-                    <p class="text-xs sm:text-sm text-slateui-body leading-relaxed">${esc(n.body)}</p>
+        const MKTS = ['美國貨幣市場', '美國債券市場', '台灣貨幣市場', '台灣債券市場'];
+        document.getElementById('newsList').innerHTML = MKTS.map((m, i) => {
+            const items = PAGE.news.filter(n => n.market === m);
+            return `
+            <article class="bg-white border border-slateui-border border-l-4 ${i < 2 ? 'border-l-finred' : 'border-l-slate-600'} rounded-xl p-5 shadow-sm">
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded mb-3 ${i < 2 ? 'bg-finred-light text-finred border border-finred-border' : 'bg-slate-100 text-slateui-body border border-slate-200'}">${esc(m)}</span>
+                <div class="space-y-4">${items.length ? items.map(n => `
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <h4 class="text-sm sm:text-base font-bold text-slateui-text">${esc(n.title)}</h4>
+                            <span class="text-xs font-mono text-slateui-muted whitespace-nowrap">${esc(n.date)}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slateui-body leading-relaxed mt-1">${esc(n.body)}</p>
+                        ${n.impact ? `<p class="text-xs text-slateui-text leading-relaxed mt-1.5 pl-2 border-l-2 border-slate-300"><strong>研判：</strong>${esc(n.impact)}</p>` : ''}
+                        <a href="${href(n.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 text-[11px] text-finred hover:underline font-semibold">來源：${esc(n.source)}</a>
+                    </div>`).join('') : '<p class="text-xs text-slateui-muted">本期無新消息</p>'}
                 </div>
-                <a href="${href(n.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-finred hover:underline font-semibold">來源：${esc(n.source)}</a>
-            </article>`).join('');
+            </article>`;
+        }).join('');
+        document.getElementById('analysisList').innerHTML = PAGE.analysis.map(x => `
+            <div class="py-3 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-[9rem_minmax(0,1fr)] gap-1 sm:gap-4">
+                <div>
+                    <div class="text-sm font-bold text-slateui-text">${esc(x.inst)}</div>
+                    <div class="text-[11px] text-slateui-muted">${esc(x.market)}・${esc(x.date)}</div>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm text-slateui-body leading-relaxed">${esc(x.view)}</p>
+                    <a href="${href(x.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-finred hover:underline font-semibold">來源：${esc(x.source)}</a>
+                </div>
+            </div>`).join('');
         document.getElementById('refTable').innerHTML = PAGE.sources.map(x => `
             <tr class="hover:bg-slate-50">
                 <td class="px-3 py-2.5 font-semibold text-slateui-text">${esc(x.item)}</td>
