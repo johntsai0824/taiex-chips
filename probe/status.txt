@@ -1,0 +1,9 @@
+cbc.html 200 44976
+yahoo.json 200 1703
+agribank.html 000 0
+agribank.html FAIL
+chb.html 200 431660
+cnyes.html 200 190109
+cnyes1y.html 200 152071
+ba.html 200 71302
+investing.html 403 5395
