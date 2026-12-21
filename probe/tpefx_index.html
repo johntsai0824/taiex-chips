@@ -1,0 +1,314 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="/js/DataCheck.js"></script>
+
+
+
+
+
+
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/><!--讓ie在切換瀏覽器模式時 文件模式會使用最新的版本-->
+<meta http-equiv="x-frame-options" content="sameorigin" /><!--資安用 拒絕網頁被iframe嵌入-->
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+
+<!--RWD用-->
+<!--<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />-->
+<!--RWD用-->
+
+<!-- SEO 讀取關鍵字設定值 (讀取首頁共用值) -->
+<meta name="Robots" content="all" />
+<meta name="revisit-after" content="7 days" />
+<meta name="keywords" content="台北外匯,市場發展,外匯,發展基金會" />
+<meta name="copyright" content="財團法人台北外匯市場發展基金會" />
+<meta name="description" content="" />
+<!-- SEO -->
+
+<!-- 追蹤碼 --><!-- 追蹤碼 -->
+
+<title>財團法人台北外匯市場發展基金會</title>
+<link rel="shortcut icon" href="../images/favicon.ico" /><!--電腦版icon-->
+<link rel="apple-touch-icon" href="../images/icon.png" /><!--手機版icon  57x57px-->
+<link rel="apple-touch-icon" sizes="72x72" href="../images/icon-72.png" /><!--手機版icon  72x72px-->
+<link rel="apple-touch-icon" sizes="114x114" href="../images/icon@2.png" /><!--手機版icon  114x114px-->
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" href="../js/swiper/idangerous.swiper.css" /><!--輪播特效用CSS 第一塊-->
+
+<script src="../js/jquery-1.10.2.min.js" type="text/javascript"></script>
+<script src="../js/jquery-migrate-1.2.1.min.js" type="text/javascript"></script>
+<script src="../js/minwt.auto_full_height.mini.js" type="text/javascript">//讓footer置底特效</script>
+<script type="text/javascript">
+	//錨點平滑滾動效果
+	$(document).ready(function() {
+		$('a[href*=#]').click(function() {
+			if (location.pathname.replace(/^\//, '') == this.pathname.replace(/^\//, '') && location.hostname == this.hostname) {
+				var $target = $(this.hash);
+				$target = $target.length && $target || $('[name=' + this.hash.slice(1) + ']');
+				if ($target.length) {
+					var targetOffset = $target.offset().top;
+					$('html,body').animate({
+						scrollTop: targetOffset
+					},
+					1000);
+					return false;
+				}
+			}
+		});
+	});
+
+	function MM_swapImgRestore() { //v3.0
+	  var i,x,a=document.MM_sr; for(i=0;a&&i<a.length&&(x=a[i])&&x.oSrc;i++) x.src=x.oSrc;
+	}
+	function MM_preloadImages() { //v3.0
+	  var d=document; if(d.images){ if(!d.MM_p) d.MM_p=new Array();
+		var i,j=d.MM_p.length,a=MM_preloadImages.arguments; for(i=0; i<a.length; i++)
+		if (a[i].indexOf("#")!=0){ d.MM_p[j]=new Image; d.MM_p[j++].src=a[i];}}
+	}	
+	function MM_findObj(n, d) { //v4.01
+	  var p,i,x;  if(!d) d=document; if((p=n.indexOf("?"))>0&&parent.frames.length) {
+		d=parent.frames[n.substring(p+1)].document; n=n.substring(0,p);}
+	  if(!(x=d[n])&&d.all) x=d.all[n]; for (i=0;!x&&i<d.forms.length;i++) x=d.forms[i][n];
+	  for(i=0;!x&&d.layers&&i<d.layers.length;i++) x=MM_findObj(n,d.layers[i].document);
+	  if(!x && d.getElementById) x=d.getElementById(n); return x;
+	}	
+	function MM_swapImage() { //v3.0
+	  var i,j=0,x,a=MM_swapImage.arguments; document.MM_sr=new Array; for(i=0;i<(a.length-2);i+=3)
+	   if ((x=MM_findObj(a[i]))!=null){document.MM_sr[j++]=x; if(!x.oSrc) x.oSrc=x.src; x.src=a[i+2];}
+	}
+</script>
+</head>
+<body onload="MM_preloadImages('../images/navov_01.png','../images/navov_02.png','../images/navov_03.png','../images/navov_04.png')">
+    
+    <!--版頭-->
+    
+	<div class="header" id="top">
+    	<div class="wrap">
+        
+        	<!-- logo -->
+            <div class="logo">
+            
+            	<a href="../index/index.jsp">
+                	<img src="../images/logo.png"  width="306" height="71"/>
+                </a>
+                
+                <!--logo用小閃光-->
+				<script type="text/javascript">
+                    $(document).ready(function(e) {
+                        
+                        function logoFlash(){
+                            $(".logo_flash").addClass("logo_flash_hover");
+                            window.setTimeout(function(){
+                                $(".logo_flash").removeClass("logo_flash_hover");
+                            },500);
+                        }
+                        
+                        window.setTimeout(logoFlash,500);
+                        //window.setInterval(logoFlash,5000);
+                        
+                        
+                        $(".logo img").mouseover(function(e) {
+                            logoFlash();
+                        });
+                    });
+                </script>
+                
+                <!--logo的閃光-->
+              	<div class="logo_flash">
+                </div>
+                
+            </div>
+            
+            <!--主按鍵 -->
+            <div class="navbar">
+            
+            	<div class="nav">
+                    <a href="../about/about.jsp" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image2','','../images/navov_01.png',1)">
+                        <img src="../images/nav_01.png" width="117" height="29" id="Image2" />
+                    </a>
+                </div>
+                <div class="nav">
+                    <a href="../service/service.jsp" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image3','','../images/navov_02.png',1)">
+                        <img src="../images/nav_02.png" width="125" height="29" id="Image3" />
+                    </a>
+                </div>
+                <div class="nav">
+                    <a href="../download/download.jsp" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image4','','../images/navov_03.png',1)">
+                    	<img src="../images/nav_03.png" width="122" height="29" id="Image4" />
+                    </a>
+                </div>
+                <div class="nav">
+                    <a href="../contact/contact.jsp" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('Image5','','../images/navov_04.png',1)">
+                        <img src="../images/nav_04.png" width="100" height="29" id="Image5" />
+                    </a>
+                </div>
+                
+                <div class="clearfloat">
+                </div>
+                
+            </div> 
+            
+            <div class="clearfloat">
+            </div>
+            
+        </div>
+	</div>
+    
+    <!--輪播-->
+    <div class="banner">
+    	<div class="device">
+        
+          <a class="arrow-left" href="javascript: void(0)">
+          	<img src="images/left_arrow.png" width="30" alt="輪播左鍵" />
+          </a> 
+          <a class="arrow-right" href="javascript: void(0)">
+          	<img src="images/right_arrow.png" width="30" alt="輪播右鍵" />
+          </a>
+          
+          <div class="swiper-container swiper-container_pc">
+            <div class="swiper-wrapper">
+			  
+              <div class="swiper-slide">
+				
+              		<img src="/uploads/banner/tw/fraud.jpg" width="1025" height="453" title="提醒民眾金融詐騙" />
+				
+              </div>
+			  
+              <div class="swiper-slide">
+				
+              		<img src="/uploads/banner/tw/money.jpg" width="1025" height="453" title="money" />
+				
+              </div>
+			  
+              <div class="swiper-slide">
+				
+              		<img src="/uploads/banner/tw/fraud.jpg" width="1025" height="453" title="banner_1" />
+				
+              </div>
+			  
+              <div class="swiper-slide">
+				
+              		<img src="/uploads/banner/tw/imagesMY8X7CAI.jpg" width="1025" height="453" title="fx" />
+				
+              </div>
+			  
+            </div>
+          </div>		
+          <div class="pagination"></div>
+          
+        </div>
+    </div>
+    
+    <!--輪播特效 第二塊 開始-->
+    <script src="../js/swiper/idangerous.swiper.min.js"></script>
+    <script>
+		//說明資料API http`://swiper2.swiper.com.cn/api/index.html
+		var mySwiper = new Swiper('.swiper-container_pc',{
+		  //pagination: '.pagination',               //輪播點點開關
+		  paginationClickable: true,                 //值为true时，点击分页器的指示点时会发生Swiper
+		  
+		  loop:true,                                 //设置为true 则开启loop模式。loop模式：会在wrapper前后生成若干个slides让slides看起来是衔接的，用于无限循环切换
+		  grabCursor: true,                          //设置为true时，鼠标覆盖Swiper时指针会变成抓手形状
+		  calculateHeight : true,                    //当值为true时，Swiper根据slides内容计算容器高度
+		  autoplay : 5000,                           //自动切换的时间间隔（单位ms），不设定该参数slide不会自动切换
+		  autoplayDisableOnInteraction : false,      //用户操作swiper之后，是否禁止autoplay。默认为true：停止。 如果设置为false，用户操作swiper之后自动切换不会停止，每次都会重新启动autoplay
+		  //slidesPerView : 2,                       //设置slider容器能够同时显示的slides数量(carousel模式)。另外，支持'auto'值，会根据容器container的宽度调整slides数目。'auto'不兼容loop模式，除非你设置了loopedSlides。
+		  //loopedSlides :6,                         //在loop模式下使用slidesPerview:'auto',还需使用该参数设置所要用到的loop个数。
+		  
+		  //左右鍵
+		  onInit: function(swiper){
+			  swiper.swipeNext()
+			}
+		})
+		
+		$('.arrow-left').click(function(){
+			//var swiper = $(this).siblings('.swiper-container_pc').data('swiper');
+			mySwiper.swipePrev(); 
+		});
+		$('.arrow-right').click(function(){
+			//var swiper = $(this).siblings('.swiper-container_pc').data('swiper');
+			mySwiper.swipeNext(); 
+		});
+		
+    </script>
+    <!--輪播特效 第二塊 結束-->
+	
+    <!--↓↓↓↓ 修改部分 by kevin 20151218 開始 ↓↓↓↓-->
+    <script type="text/javascript">
+		$(function(){
+			setInterval(function(){
+				$(".index_download_area span").toggleClass("flash");
+			},450);
+		})
+	</script>
+    <!--↑↑↑↑ 修改部分 by kevin 20151218 結束 ↑↑↑↑-->	
+	
+    <!--首頁資料區 -->
+    <div class="index_info">
+    	<div class="wrap">
+        	
+            <!-- 首頁外聯區 -->
+            <div class="index_link_area">
+            
+            	
+            
+            </div>
+            
+			<!-- 首頁下載區 -->            
+            <div class="index_download_area">
+            	
+                <span>
+                	NEW.
+                </span>
+                <a href=""  target="_blank" onmousedown="goDownLoad('content_profile','CP1000000000002')">
+                	
+                </a>
+                
+            </div>
+            
+            <div class="clearfloat">
+            </div>
+        </div>
+    </div>
+    
+	<!--footer-->
+	
+	<div class="footer">
+    	
+        <div class="wrap">
+    		財團法人台北外匯市場發展基金會│© 2015 <a href="http://www.doweb.com.tw/web/index.jsp">Greatest Idea Strategy Co.,Ltd</a> All rights reserved.
+        </div>
+        
+        <!--人數統計-->
+        <div class="counter_area">
+        	177259
+        </div>
+        
+    </div>
+    <script>
+		function goDownLoad(dbname , id){
+			var url="../include/count.jsp";
+			$.post(url, {dbname:dbname,id:id});
+		}
+	</script>
+</body>
+</html>

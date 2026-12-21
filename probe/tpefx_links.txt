@@ -1,0 +1,13 @@
+../about/about.jsp
+../contact/contact.jsp
+../css/style.css
+../download/download.jsp
+../images/favicon.ico
+../images/icon-72.png
+../images/icon.png
+../images/icon@2.png
+../index/index.jsp
+../js/swiper/idangerous.swiper.css
+../service/service.jsp
+http://www.doweb.com.tw/web/index.jsp
+javascript: void(0)
