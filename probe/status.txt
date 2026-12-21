@@ -1,4 +1,7 @@
+agri_home.html 200 106 text/html; charset=UTF-8
 agribank.html 200 106 text/html; charset=UTF-8
-ba.zip 200 1330 application/octet-stream
-bot_fwd.html 200 1850 text/html
-cnyes_fx.html 200 575 text/html
+y_TWD1M=X.json FAIL <HTTPError 404: 'Not Found'>
+y_USDTWD1M=X.json FAIL <HTTPError 404: 'Not Found'>
+y_TWD3M=X.json FAIL <HTTPError 404: 'Not Found'>
+y_TWDF1M=X.json FAIL <HTTPError 404: 'Not Found'>
+tpefx.html 200 957 text/html;charset=UTF-8
