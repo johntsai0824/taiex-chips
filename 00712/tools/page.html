@@ -46,7 +46,7 @@
 .r7 .leg{display:flex;gap:16px;font-size:13px;margin:8px 0}.r7 .leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
 .r7 ul{margin:0;padding-left:1.2em;font-size:14px}.r7 li{margin-bottom:6px}
 .r7 .r7-upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 6px}
-.r7 .r7-updbtn{font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:8px;border:1px solid var(--r7-brand);background:var(--r7-brand);color:var(--color-bg);cursor:pointer}
+.r7 .r7-updbtn{text-decoration:none;display:inline-block;font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:8px;border:1px solid var(--r7-brand);background:var(--r7-brand);color:var(--color-bg);cursor:pointer}
 .r7 .r7-updbtn:disabled{opacity:.5;cursor:default}
 .r7 summary{cursor:pointer;font-weight:600}
 @media(max-width:820px){.r7 .kpis{grid-template-columns:1fr 1fr}.r7 .two,.r7 .calc{grid-template-columns:1fr}.r7 .kpi b{font-size:25px}.r7 .card{padding:13px}}
@@ -55,11 +55,11 @@
 <header id="top">
 <h1>復華富時不動產 ETF（00712）盤前估價與套利監控</h1>
 <p class="lead">美股 <span data-draw="t_us" data-source="summary" data-field="us">—</span> 收盤，投資組合加權報酬 <b data-draw="t_port" data-source="summary" data-field="port">—</b>，<b data-draw="t_n" data-source="summary" data-field="n">—</b> 檔中 <b data-draw="t_down" data-source="summary" data-field="down">—</b> 檔收跌。模型估計 00712 在 <span data-draw="t_tw" data-source="summary" data-field="tw">—</span> 開盤價為 <b data-draw="t_pred" data-source="summary" data-field="pred">—</b> 元。</p>
-<div class="r7-upd" id="update" hidden>
-<button type="button" class="r7-updbtn" disabled>立即更新（抓最新資料、更新網頁並寄信）</button>
-<span class="sub" aria-live="polite" data-role="msg">檢查連線中…</span>
+<div class="r7-upd" id="update">
+<a class="r7-updbtn" href="https://claude.ai/artifact/FKHWZohmKStcp84kNm1QKh">立即更新（開啟更新按鈕頁）</a>
+<span class="sub">按下後約 10–30 分鐘完成，並寄信到您的 Gmail。</span>
 </div>
-<p class="sub">持股為復華投信 <span data-draw="t_fund" data-source="summary" data-field="fund">—</span> 公告；股價為 <span data-draw="t_us2" data-source="summary" data-field="us">—</span> 美股收盤。紅字為上漲、灰字為下跌。每個台股交易日開盤前更新。</p>
+<p class="sub">持股為復華投信 <span data-draw="t_fund" data-source="summary" data-field="fund">—</span> 公告；股價為 <span data-draw="t_us2" data-source="summary" data-field="us">—</span> 美股收盤。紅字為上漲、灰字為下跌。按「立即更新」時更新。</p>
 </header>
 
 <section class="kpis" id="kpis">
@@ -206,34 +206,4 @@ const w=E('div','scroll'),t=E('table'),h=E('thead'),B=E('tbody');h.append(tr(...
 const base=Math.round(P*100)/100;for(let i=-3;i<=3;i++){const p=base+i*.05,q=sell(p),z=buy(p),M=Math.max(q,z),r=tr(td(p.toFixed(2)),td(sg(prem(p),2)+'%'),td(M>0?sg(M/nav*100,2)+'%':'無'),td(q>0?'申購＋賣出':z>0?'買進＋買回':'—'));if(!i)r.className='hit';B.append(r)}
 t.append(h,B);w.append(t);el.replaceChildren(E('p','sig',sig),o,w)});
 
-/* 手動更新按鈕：觸發 Claude 排程任務「00712 手動更新（按鈕觸發）」 */
-(async()=>{
-const TRIG='trig_01Pgidb2VAuyJ6em6bjjgijY',SRV='Claude Code Remote';
-const boxes=[...document.querySelectorAll('.r7 #update')];if(!boxes.length||!window.claude||!claude.use)return;
-const say=(t)=>boxes.forEach(b=>{const m=b.querySelector('[data-role=msg]');if(m)m.textContent=t});
-const able=(on)=>boxes.forEach(b=>{const k=b.querySelector('button');if(k)k.disabled=!on});
-let mcp=null;try{mcp=await claude.use('mcp')}catch{}
-if(!mcp)return;
-boxes.forEach(b=>b.hidden=false);
-try{const l=await mcp.listTools(SRV);const sv=(l.servers||[]).find(x=>x.server===SRV);
- if(!sv){say('需要先在 claude.ai 設定 → 連接器加入 Claude Code Remote，按鈕才能使用。');return}
- if(sv.authStatus==='needs_reauth'){say('請到 claude.ai 設定 → 連接器重新連線 Claude Code Remote。');return}
- if(sv.tools.length&&!sv.tools.some(t=>t.name==='fire_trigger')){say('此檢視無法啟動更新任務。');return}
-}catch(e){say('無法確認連線（'+(e&&e.code||'錯誤')+'），仍可嘗試按下。')}
-let last=0;try{last=+localStorage.getItem('r7-upd-at')||0}catch{}
-const idle=()=>{able(true);say(last?'上次按下：'+new Date(last).toLocaleString('zh-TW',{hour12:false})+'。約 10–30 分鐘完成並寄信。':'約 10–30 分鐘完成，完成後寄信到您的 Gmail。')};idle();
-boxes.forEach(b=>b.querySelector('button').addEventListener('click',async()=>{
- able(false);say('送出中…');
- try{await mcp.callTool(SRV,'fire_trigger',{trigger_id:TRIG},{cache:false});
-  last=Date.now();try{localStorage.setItem('r7-upd-at',String(last))}catch{}
-  say('已送出更新，約 10–30 分鐘完成並寄信；完成後重新整理此頁即可看到新資料。進度可在 claude.ai/code 查看。');
-  setTimeout(()=>able(true),5*60*1000);
- }catch(e){const c=e&&e.code;able(true);
-  say(c==='needs_reauth'?'Claude Code Remote 需要重新連線（claude.ai 設定 → 連接器）。':
-      c==='server_not_connected'?'尚未加入 Claude Code Remote 連接器。':
-      c==='not_in_manifest'||c==='blocked_by_policy'||c==='approval_required'?'此頁面沒有權限啟動更新任務。':
-      c==='tool_error'?'任務啟動失敗：'+(e.message||'').slice(0,120):
-      '送出結果不明（'+(c||'錯誤')+'），請稍候到信箱或 claude.ai/code 確認，避免重複按。')}
-}));
-})();
 </script>
