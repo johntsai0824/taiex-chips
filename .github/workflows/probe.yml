@@ -1,0 +1,30 @@
+name: probe-sources
+on:
+  push:
+    branches: [actions-probe]
+    paths: [.github/workflows/probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: |
+          mkdir -p probe
+          UA="taiex-chips-updater/1.0 (+https://github.com/johntsai0824/taiex-chips)"
+          get() { curl -sS -L --max-time 40 -A "$UA" -o "probe/$1" -w "$1 %{http_code} %{size_download}\n" "$2" >> probe/status.txt 2>>probe/err.txt || echo "$1 FAIL" >> probe/status.txt; }
+          get cbc.html "https://www.cbc.gov.tw/tw/lp-645-1.html"
+          get yahoo.json "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=5d&interval=1d"
+          get agribank.html "https://www.agribank.com.tw/Taifx?itemid=1&mid=324"
+          get chb.html "https://www.bankchb.com/frontend/G0210_04_query.jsp"
+          get cnyes.html "https://www.cnyes.com/centralbank/intLoan.htm"
+          get cnyes1y.html "https://www.cnyes.com/futures/html5chart/TAIF1Y.html"
+          get ba.html "https://www.ba.org.tw/taiborDaily/index"
+          get investing.html "https://www.investing.com/currencies/usd-twd-forward-rates"
+          cat probe/status.txt
+      - name: save
+        run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git add probe; git commit -qm "probe results"; git push
