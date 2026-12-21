@@ -16,18 +16,24 @@ jobs:
           python3 - <<'PY'
           import ssl, urllib.request
           UA = "taiex-chips-updater/1.0 (+https://github.com/johntsai0824/taiex-chips)"
-          def get(name, url, legacy=False):
+          import http.cookiejar
+          cj = http.cookiejar.CookieJar()
+          def get(name, url, legacy=False, ref=None):
               ctx = ssl.create_default_context()
-              if legacy: ctx.options |= 0x4  # OP_LEGACY_SERVER_CONNECT（舊式 TLS 重新協商，相容性用）
+              if legacy: ctx.options |= 0x4
+              op = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), urllib.request.HTTPCookieProcessor(cj))
+              h = {"User-Agent": UA}
+              if ref: h["Referer"] = ref
               try:
-                  r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), context=ctx, timeout=40)
+                  r = op.open(urllib.request.Request(url, headers=h), timeout=40)
                   b = r.read(); open("probe/" + name, "wb").write(b); msg = f"{name} {r.status} {len(b)} {r.headers.get('content-type')}"
               except Exception as e: msg = f"{name} FAIL {e!r}"
               print(msg); open("probe/status.txt", "a").write(msg + "\n")
-          get("agribank.html", "https://www.agribank.com.tw/Taifx?itemid=1&mid=324", legacy=True)
-          get("ba.zip", "https://www.ba.org.tw/taiborDaily/DownloadAll?id=3340")
-          get("bot_fwd.html", "https://rate.bot.com.tw/xrt/forward/USD")
-          get("cnyes_fx.html", "https://www.cnyes.com/forex/html5chart/USDTWD.html")
+          get("agri_home.html", "https://www.agribank.com.tw/", legacy=True)
+          get("agribank.html", "https://www.agribank.com.tw/Taifx?itemid=1&mid=324", legacy=True, ref="https://www.agribank.com.tw/")
+          for s in ["TWD1M=X","USDTWD1M=X","TWD3M=X","TWDF1M=X"]:
+              get("y_"+s+".json", "https://query1.finance.yahoo.com/v8/finance/chart/"+s+"?range=5d&interval=1d")
+          get("tpefx.html", "https://www.tpefx.com.tw/")
           PY
       - name: save
         run: |
