@@ -24,13 +24,12 @@ for k, d in (('即期', I['spot']['date']), ('TAIFX3', asof), ('TAIBOR', I['taib
     if D(d) > today: err.append(f'{k} 資料日 {d} 晚於今天')
     if d != asof: warn.append(f'{k} 資料日為 {d}，與 TAIFX3 的 {asof} 不同')
 if (today - D(asof)).days > 4: warn.append(f'最新資料日 {asof} 距今超過 4 天，請確認是否為連假')
-et = fetched.astimezone(ZoneInfo('America/New_York'))
-h, m, s = map(int, I['points']['time_et'].split(':'))
-pt = et.replace(hour=h, minute=m, second=s)
-if pt > et: pt -= dt.timedelta(days=1)          # Investing 只顯示時刻；晚於現在就是前一日
-while pt.weekday() > 4: pt -= dt.timedelta(days=1)
-ptp = pt.astimezone(ZoneInfo('Asia/Taipei')); pts_date = ptp.date().isoformat()
-if pts_date != asof: warn.append(f'Swap Points 報價推定為 {pts_date}，與 TAIFX3 的 {asof} 不同日')
+# Swap Points：Bloomberg 境內 NTO 報價，取自 position update(CSNDF).xlsm 的 Hedge Cost!F14:H20，以檔案最後存檔時間為報價時間
+ptp = dt.datetime.strptime(I['points']['saved_at'], '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Asia/Taipei'))
+pts_date = ptp.date().isoformat()
+if ptp > fetched: err.append(f'Swap Points 檔案存檔時間 {ptp:%Y-%m-%d %H:%M} 晚於抓取時間')
+if (fetched - ptp).total_seconds() > 36 * 3600: warn.append(f'Swap Points 檔案最後存檔於 {ptp:%Y/%m/%d %H:%M}，已超過 36 小時，可能不是最新報價')
+if pts_date != asof: warn.append(f'Swap Points 檔案存檔日為 {pts_date}，與 TAIFX3 的 {asof} 不同日')
 
 # ---------- 核對 ----------
 S = I['spot']['cbc']; us = I['taifx3']['agribank']; tw = I['taibor']['rates']
@@ -94,12 +93,12 @@ with open(ROOT / 'history.csv', 'w', encoding='utf-8-sig', newline='') as f:
 
 # ---------- 網頁 ----------
 sl = lambda d: d.replace('-', '/')
-pt_txt = f'{sl(pts_date)} {ptp:%H:%M}（推定）'
+pt_txt = f'{sl(pts_date)} {ptp:%H:%M}（檔案存檔時間）'
 SRC = [
  dict(item='即期匯率 USD/TWD', date=sl(I['spot']['date']), check=f'與 Yahoo 報價 {I["spot"]["yahoo"]:.3f} 相差在 1% 內', freq='每營業日 16:00–17:00', note='央行公布之銀行間收盤匯率，原始來源為台北外匯經紀公司。', site='中央銀行', url='https://www.cbc.gov.tw/tw/lp-645-1.html'),
  dict(item='TAIFX3 美元拆款利率', date=sl(asof), check='1M–6M 與彰化銀行公布值一致；9M、12M 為單一來源', freq='每營業日 09:30', note='台北外匯經紀公司 09:00 盤次 offer rate，由農業金庫轉載。', site='全國農業金庫', url='https://www.agribank.com.tw/Taifx?itemid=1&mid=324'),
  dict(item='TAIBOR 定盤利率', date=sl(I['taibor']['date']), check='取自' + I['taibor']['source'], freq='每營業日 11:30', note='銀行公會金融業拆款中心定盤，ACT/365。', site='銀行公會', url='https://www.ba.org.tw/taiborDaily/index'),
- dict(item='Swap Points', date=pt_txt, check='買賣中價；來源未標示日期與境內外別', freq='盤中更新', note='Investing.com USD/TWD Forward，1 點＝0.001 TWD。', site='Investing.com', url='https://www.investing.com/currencies/usd-twd-forward-rates')]
+ dict(item='Swap Points', date=pt_txt, check='Bid／Ask 中價；境內 NTO 報價，為檔案最後存檔時的 Bloomberg 值', freq='依檔案存檔', note='Bloomberg NTO1M～NTO12M Curncy（PX_BID／PX_ASK），取自 position update(CSNDF).xlsm 的 Hedge Cost!F14:H20，單位 TWD。', site='Bloomberg（內部檔案）', url='')]
 P = dict(asof=sl(asof), spot=S, rows=[dict(tenor=t, days=DAYS[t], usRate=us[t], twRate=tw[t], swapPoints=pts[t]) for t in T],
  text=dict(asof=sl(asof), updated=f'{fetched:%Y/%m/%d %H:%M}', spot_date=sl(I['spot']['date']), outlook_date=I['outlook']['date'], outlook_headline=I['outlook']['headline']),
  sources=SRC, warnings=warn, news=NEWS, analysis=ANA)
@@ -125,7 +124,7 @@ A = ''.join(f'<li style="margin-bottom:6px"><b>{e(x["inst"])}</b>（{e(x["market
 <h2 style="font-size:18px;border-left:5px solid #DC2626;padding-left:10px">USDTWD Swap Rate 與美台利差｜資料日 {sl(asof)}</h2>
 <p style="font-size:14px">{e(lead)}</p>
 <table style="border-collapse:collapse;width:100%"><tr>{th}</tr>{rows}</table>
-<p style="font-size:12px;color:#64748B">Basis＝換匯隱含美元利率 − TAIFX3；正值表示經換匯取得美元較拆款貴。日變動為較前一資料日{f"（{sl(prev_key)}）" if prev_key else "（首次紀錄，尚無前值）"}。Swap Points 為 Investing.com 買賣中價，來源未標示日期與境內外別，僅供參考。</p>
+<p style="font-size:12px;color:#64748B">Basis＝換匯隱含美元利率 − TAIFX3；正值表示經換匯取得美元較拆款貴。日變動為較前一資料日{f"（{sl(prev_key)}）" if prev_key else "（首次紀錄，尚無前值）"}。Swap Points 為 Bloomberg 境內 NTO 報價的 Bid／Ask 中價，取自內部檔案最後存檔時的數值。</p>
 {f'<p style="font-size:13px"><b>注意</b></p><ul style="font-size:13px">{W}</ul>' if W else ''}
 <p style="font-size:15px;margin-top:18px"><b>美國與台灣貨幣市場、債券市場新聞</b></p>{N}
 <p style="font-size:15px;margin-top:18px"><b>金融機構觀點</b></p><ul style="font-size:13px;line-height:1.6">{A}</ul>

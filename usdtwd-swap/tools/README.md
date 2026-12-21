@@ -6,4 +6,5 @@
 - `template.html`：版面與互動試算。
 
 定義：Swap Rate ＝ −點數/即期 × 360/天數；換匯隱含美元利率 ＝ [S/F ×(1＋TAIBOR×天數/365)−1]×360/天數；Basis ＝ 換匯隱含美元利率 − TAIFX3，正值代表換匯市場美元偏緊。
+Swap Points：取自使用者電腦 Y:\個人資料區\蔡宗佑\position update(CSNDF).xlsm 的 Hedge Cost!F14:H20（F 代碼、G Bid、H Ask；1M=第14列、3M=16、6M=18、9M=19、12M=20），input.json 的 points.saved_at 填檔案最後存檔時間（台北，YYYY-MM-DD HH:MM）。讀的是存檔時的 Bloomberg 值。
 注意：鉅亨網「台灣定盤利率」表的 3 月以後天期名稱錯位一列，必須以連結代碼（TAIF1M、TAIF3M、TAIF6M、TAIF9M、TAIF1Y）判斷。
