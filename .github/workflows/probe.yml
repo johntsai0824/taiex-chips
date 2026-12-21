@@ -12,19 +12,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: fetch
         run: |
-          mkdir -p probe
-          UA="taiex-chips-updater/1.0 (+https://github.com/johntsai0824/taiex-chips)"
-          get() { curl -sS -L --max-time 40 -A "$UA" -o "probe/$1" -w "$1 %{http_code} %{size_download}\n" "$2" >> probe/status.txt 2>>probe/err.txt || echo "$1 FAIL" >> probe/status.txt; }
-          get cbc.html "https://www.cbc.gov.tw/tw/lp-645-1.html"
-          get yahoo.json "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=5d&interval=1d"
-          get agribank.html "https://www.agribank.com.tw/Taifx?itemid=1&mid=324"
-          get chb.html "https://www.bankchb.com/frontend/G0210_04_query.jsp"
-          get cnyes.html "https://www.cnyes.com/centralbank/intLoan.htm"
-          get cnyes1y.html "https://www.cnyes.com/futures/html5chart/TAIF1Y.html"
-          get ba.html "https://www.ba.org.tw/taiborDaily/index"
-          get investing.html "https://www.investing.com/currencies/usd-twd-forward-rates"
-          cat probe/status.txt
+          rm -rf probe; mkdir -p probe
+          python3 - <<'PY'
+          import ssl, urllib.request
+          UA = "taiex-chips-updater/1.0 (+https://github.com/johntsai0824/taiex-chips)"
+          def get(name, url, legacy=False):
+              ctx = ssl.create_default_context()
+              if legacy: ctx.options |= 0x4  # OP_LEGACY_SERVER_CONNECT（舊式 TLS 重新協商，相容性用）
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), context=ctx, timeout=40)
+                  b = r.read(); open("probe/" + name, "wb").write(b); msg = f"{name} {r.status} {len(b)} {r.headers.get('content-type')}"
+              except Exception as e: msg = f"{name} FAIL {e!r}"
+              print(msg); open("probe/status.txt", "a").write(msg + "\n")
+          get("agribank.html", "https://www.agribank.com.tw/Taifx?itemid=1&mid=324", legacy=True)
+          get("ba.zip", "https://www.ba.org.tw/taiborDaily/DownloadAll?id=3340")
+          get("bot_fwd.html", "https://rate.bot.com.tw/xrt/forward/USD")
+          get("cnyes_fx.html", "https://www.cnyes.com/forex/html5chart/USDTWD.html")
+          PY
       - name: save
         run: |
           git config user.name Claude; git config user.email noreply@anthropic.com
-          git add probe; git commit -qm "probe results"; git push
+          git add -A probe; git commit -qm "probe results 2"; git push
