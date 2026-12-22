@@ -24,7 +24,7 @@ for k, d in (('即期', I['spot']['date']), ('TAIFX3', asof), ('TAIBOR', I['taib
     if D(d) > today: err.append(f'{k} 資料日 {d} 晚於今天')
     if d != asof: warn.append(f'{k} 資料日為 {d}，與 TAIFX3 的 {asof} 不同')
 if (today - D(asof)).days > 4: warn.append(f'最新資料日 {asof} 距今超過 4 天，請確認是否為連假')
-# Swap Points：Bloomberg 境內 NTO 報價，取自 position update(CSNDF).xlsm 的 Hedge Cost!F14:H20，以檔案最後存檔時間為報價時間
+# Swap Points：Bloomberg 境內 NTO 報價，取自 D:\\Claude資料夾\\position update(CSNDF).xlsm 的 Hedge Cost!F14:H20（或 CS成本率資料 內的存值檔），以存檔時間為報價時間
 ptp = dt.datetime.strptime(I['points']['saved_at'], '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Asia/Taipei'))
 pts_date = ptp.date().isoformat()
 if ptp > fetched: err.append(f'Swap Points 檔案存檔時間 {ptp:%Y-%m-%d %H:%M} 晚於抓取時間')
@@ -98,7 +98,7 @@ SRC = [
  dict(item='即期匯率 USD/TWD', date=sl(I['spot']['date']), check=f'與 Yahoo 報價 {I["spot"]["yahoo"]:.3f} 相差在 1% 內', freq='每營業日 16:00–17:00', note='央行公布之銀行間收盤匯率，原始來源為台北外匯經紀公司。', site='中央銀行', url='https://www.cbc.gov.tw/tw/lp-645-1.html'),
  dict(item='TAIFX3 美元拆款利率', date=sl(asof), check='1M–6M 與彰化銀行公布值一致；9M、12M 為單一來源', freq='每營業日 09:30', note='台北外匯經紀公司 09:00 盤次 offer rate，由農業金庫轉載。', site='全國農業金庫', url='https://www.agribank.com.tw/Taifx?itemid=1&mid=324'),
  dict(item='TAIBOR 定盤利率', date=sl(I['taibor']['date']), check='取自' + I['taibor']['source'], freq='每營業日 11:30', note='銀行公會金融業拆款中心定盤，ACT/365。', site='銀行公會', url='https://www.ba.org.tw/taiborDaily/index'),
- dict(item='Swap Points', date=pt_txt, check='Bid／Ask 中價；境內 NTO 報價，為檔案最後存檔時的 Bloomberg 值', freq='依檔案存檔', note='Bloomberg NTO1M～NTO12M Curncy（PX_BID／PX_ASK），取自 position update(CSNDF).xlsm 的 Hedge Cost!F14:H20，單位 TWD。', site='Bloomberg（內部檔案）', url='')]
+ dict(item='Swap Points', date=pt_txt, check='Bid／Ask 中價；境內 NTO 報價，為檔案最後存檔時的 Bloomberg 值', freq='依檔案存檔', note='Bloomberg NTO1M～NTO12M Curncy（PX_BID／PX_ASK），單位 TWD；來源：' + I['points'].get('source', 'position update(CSNDF).xlsm Hedge Cost!F14:H20') + '。', site='Bloomberg（內部檔案）', url='')]
 P = dict(asof=sl(asof), spot=S, rows=[dict(tenor=t, days=DAYS[t], usRate=us[t], twRate=tw[t], swapPoints=pts[t]) for t in T],
  text=dict(asof=sl(asof), updated=f'{fetched:%Y/%m/%d %H:%M}', spot_date=sl(I['spot']['date']), outlook_date=I['outlook']['date'], outlook_headline=I['outlook']['headline']),
  sources=SRC, warnings=warn, news=NEWS, analysis=ANA)
